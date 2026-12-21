@@ -3591,6 +3591,11 @@ const gremioB = [
    desc:'Cruzó la frontera entre la vida y la muerte por voluntad propia, y no piensa volver. Se hace acompañar de esclavos no muertos y trata la carne de los caídos como una herramienta más.'}
 ];
 
+/* Pistol ya no forma parte del gremio: se quita de la lista, pero se guarda su foto
+   por si sigue apareciendo en algún tributo guardado en la base de datos. */
+const pistolMember = gremioB.find(member => member.name === 'Pistol');
+if(pistolMember) gremioB.splice(gremioB.indexOf(pistolMember), 1);
+
 const tempestMember = gremioB.find(member => member.name === 'H');
 if(tempestMember){
   tempestMember.name = 'Tempest';
@@ -3666,9 +3671,14 @@ function makeCarousel(data, stageId, dotsId, tagLabel){
   return {move};
 }
 
+/* Zegion (id therian) juega con Los Otros: sale en el carrusel del Gremio B y no en el del Vínculo.
+   Conserva su id para no perder su sala ni su Mochila. */
+const OTHERS_FROM_PARTY = ['therian'];
+function vinculoMembers(){ return party.filter(p=>!OTHERS_FROM_PARTY.includes(p.id)); }
+function othersMembers(){ return party.filter(p=>OTHERS_FROM_PARTY.includes(p.id)).concat(gremioB); }
 const carousels = {
-  party: makeCarousel(party, 'partyStage', 'partyDots', false),
-  gremioB: makeCarousel(gremioB, 'gremioBStage', 'gremioBDots', 'PNJ')
+  party: makeCarousel(vinculoMembers(), 'partyStage', 'partyDots', false),
+  gremioB: makeCarousel(othersMembers(), 'gremioBStage', 'gremioBDots', 'PNJ')
 };
 
 const colosos = [
@@ -3881,19 +3891,6 @@ function renderGuildOverview(container){
             </dl>
           </div>
           <div class="tribute-date"><a href="https://www.youtube.com/watch?v=4RmLad99Zgk" target="_blank" rel="noopener noreferrer">18/09/26</a></div>
-        </article>
-        <article class="dead-tribute-card" style="--tribute-color:#176B3A;">
-          <div class="tribute-image" style="background-image:url('${imageSource(gremioB.find(item=>item.name === 'Pistol').img)}')"></div>
-          <div>
-            <h3>Pistol</h3>
-            <div class="tribute-info-title">Información</div>
-            <dl>
-              <dd>Pistolero de Precisión</dd>
-              <dd>Hombre Lagarto</dd>
-              <dt>Estado</dt><dd>Ha desaparecido</dd>
-            </dl>
-          </div>
-          <div class="tribute-date">22/09/26</div>
         </article>
         <article class="dead-tribute-card" style="--tribute-color:#4A90D9;">
           <div class="tribute-image" style="background-image:url('Fotos/Temis.png')"></div>
@@ -5527,14 +5524,14 @@ window.ctItemArt = itemArt;
      B. PERSONAJES
      ============================================================ */
   const roster = [];
-  if(typeof party !== 'undefined') party.forEach(m=> roster.push({ group:'Vínculo de las ocho sombras', obj:m, id:m.id }));
+  if(typeof party !== 'undefined') party.forEach(m=> roster.push({ group:(typeof OTHERS_FROM_PARTY !== 'undefined' && OTHERS_FROM_PARTY.includes(m.id)) ? 'Los Otros (Gremio B)' : 'Vínculo de las ocho sombras', obj:m, id:m.id }));
   if(typeof gremioB !== 'undefined') gremioB.forEach(m=>{ const id = guildCardId(m); m.id = id; roster.push({ group:'Los Otros (Gremio B)', obj:m, id }); });
   if(typeof guests !== 'undefined') guests.forEach((m,i)=>{ m.id = m.id || ('invitado_' + (i+1)); roster.push({ group:'Invitados', obj:m, id:m.id }); });
   const CHAR_FIELDS = ['name','race','klass','desc','color','img'];
   roster.forEach(r=>{ r.original = {}; CHAR_FIELDS.forEach(f=> r.original[f] = r.obj[f] || ''); });
   // Imágenes de los caídos que viven en el código
   builtinImg.birsha = typeof birshaTributeImage !== 'undefined' ? imageSource(birshaTributeImage) : '';
-  const pistol = typeof gremioB !== 'undefined' ? gremioB.find(m=>m.name === 'Pistol') : null;
+  const pistol = typeof pistolMember !== 'undefined' ? pistolMember : null;
   builtinImg.pistol = pistol ? imageSource(pistol.img) : '';
 
   function charView(r){ const o = {}; CHAR_FIELDS.forEach(f=> o[f] = r.obj[f] || ''); return o; }
@@ -5562,8 +5559,8 @@ window.ctItemArt = itemArt;
   function refreshCharacters(){
     try{
       if(typeof carousels !== 'undefined'){
-        if(document.getElementById('partyStage')) carousels.party = makeCarousel(party, 'partyStage', 'partyDots', false);
-        if(document.getElementById('gremioBStage')) carousels.gremioB = makeCarousel(gremioB, 'gremioBStage', 'gremioBDots', 'PNJ');
+        if(document.getElementById('partyStage')) carousels.party = makeCarousel(vinculoMembers(), 'partyStage', 'partyDots', false);
+        if(document.getElementById('gremioBStage')) carousels.gremioB = makeCarousel(othersMembers(), 'gremioBStage', 'gremioBDots', 'PNJ');
         if(document.getElementById('guestStage')) carousels.guests = makeCarousel(guests, 'guestStage', 'guestDots', 'Invitado');
       }
     }catch(err){ console.error(err); }
@@ -5584,8 +5581,6 @@ window.ctItemArt = itemArt;
   let fallen = [
     { id:uid(), name:'Birsha', color:'#B32635', img:'builtin:birsha', date:'18/09/26', link:'https://www.youtube.com/watch?v=4RmLad99Zgk',
       lines:[{label:'',value:'Brujo de Patrón del Velo'},{label:'',value:'Anómalo Simbólico'},{label:'Causa de la muerte',value:'Se resbaló y se cayó por un puente'}] },
-    { id:uid(), name:'Pistol', color:'#176B3A', img:'builtin:pistol', date:'22/09/26', link:'',
-      lines:[{label:'',value:'Pistolero de Precisión'},{label:'',value:'Hombre Lagarto'},{label:'Estado',value:'Ha desaparecido'}] },
     { id:uid(), name:'Temis', color:'#4A90D9', img:'Fotos/Temis.png', date:'26/09/26', link:'',
       lines:[{label:'Causa de la muerte',value:'Asesinado por Sahuagin Llamatormentas'}] }
   ];
