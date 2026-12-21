@@ -196,7 +196,10 @@ section.block{padding:3.2rem 1.5rem; max-width:1080px; margin:0 auto;}
 .dm-notice-letter h3{font-family:'IM Fell English SC', 'Cinzel', serif; font-weight:400; font-size:2rem; line-height:1.1; margin:0.3rem 0 1rem; color:#2a1a0c;}
 .dm-notice-item{padding:0.9rem 0; border-top:1px dashed rgba(59,34,16,0.4);}
 .dm-notice-item h4{font-family:'Cinzel', serif; font-size:1rem; color:#2a1a0c; margin-bottom:0.35rem;}
-.dm-notice-item p{font-family:'Spectral', serif; font-size:1.05rem; line-height:1.65; white-space:pre-line; color:#2a1a0c;}
+.rich-text p{margin:0 0 0.6em;} .rich-text p:last-child{margin-bottom:0;}
+.rich-text ul, .rich-text ol{margin:0.3em 0 0.6em; padding-left:1.4em;} .rich-text li{margin:0.15em 0;}
+.rich-text strong{font-weight:700;} .rich-text em{font-style:italic;}
+.dm-notice-item .dm-notice-text{font-family:'Spectral', serif; font-size:1.05rem; line-height:1.65; white-space:pre-line; color:#2a1a0c;}
 .dm-notice-date{font-family:'IM Fell English', serif; font-style:italic; font-size:0.85rem; color:#6b4a2b; margin-top:0.4rem; text-align:right;}
 .dm-notice-preview{font-family:'Inter', sans-serif; font-size:0.72rem; color:#8b1e12; margin-top:0.6rem;}
 .dm-notice-close{display:block; margin:1.2rem auto 0; background:#2a1a0c; color:#efe0bf; border:none; border-radius:4px; padding:0.7rem 1.6rem; font-family:'Cinzel', serif; font-size:0.9rem; cursor:pointer;}
@@ -950,7 +953,7 @@ body.rework-lock{overflow:hidden;}
 @keyframes noteUnfold{from{opacity:0; transform:scale(0.55) rotate(-7deg) translateY(30px);} to{opacity:1; transform:none;}}
 #missionModalBackdrop .mission-modal h3{font-family:'IM Fell English SC', serif; font-weight:400; font-size:2.3rem; line-height:1.05; color:#2a1a0c; padding-right:2.4rem;}
 #missionModalBackdrop .mission-modal-sub{font-family:'IM Fell English', serif; font-style:italic; text-transform:none; letter-spacing:0; font-size:1.15rem; color:var(--ink,#8b1e12); padding-bottom:0.8rem; border-bottom:1px solid rgba(42,26,12,0.35);}
-#missionModalBackdrop .mission-modal p{font-family:'Spectral', serif; font-size:1.1rem; line-height:1.7; color:#2a1a0c; white-space:pre-line;}
+#missionModalBackdrop .mission-modal p, #missionModalDesc{font-family:'Spectral', serif; font-size:1.1rem; line-height:1.7; color:#2a1a0c; white-space:pre-line;}
 #missionModalBackdrop .close-x{top:1.4rem; right:1.6rem; width:38px; height:38px; border:2px solid #2a1a0c; border-radius:50%; color:#2a1a0c; font-size:1.1rem; display:grid; place-items:center;}
 #missionModalBackdrop .close-x:hover{background:#2a1a0c; color:var(--paper-note);}
 
@@ -2346,7 +2349,7 @@ header .crest-mark{border:2px solid #d9ad45; background:radial-gradient(circle a
     <button class="close-x" id="missionModalClose">✕</button>
     <h3 id="missionModalTitle"></h3>
     <div class="mission-modal-sub" id="missionModalSub"></div>
-    <p id="missionModalDesc"></p>
+    <div id="missionModalDesc" class="rich-text"></div>
   </div>
 </div>
 
@@ -2487,10 +2490,41 @@ function renderMissions(){
 }
 renderMissions();
 
+/* Formato sencillo para los textos que escribe el DM:
+   **negrita**, *cursiva* o _cursiva_, líneas con "- " (lista) o "1. " (lista numerada),
+   una línea en blanco separa párrafos. Siempre escapa el HTML antes. */
+function richInline(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+    .replace(/\*\*(\S(?:[\s\S]*?\S)?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^\w*])\*(\S(?:[^*]*?\S)?)\*(?!\w)/g, '$1<em>$2</em>')
+    .replace(/(^|[^\w])_(\S(?:[^_]*?\S)?)_(?!\w)/g, '$1<em>$2</em>');
+}
+function richText(s){
+  const lines = String(s == null ? '' : s).replace(/\r/g,'').split('\n');
+  const blocks = []; let para = [], list = null;
+  const flushPara = ()=>{ if(para.length){ blocks.push({ type:'p', html:para.map(richInline).join('<br>') }); para = []; } };
+  const flushList = ()=>{ if(list){ blocks.push(list); list = null; } };
+  lines.forEach(line=>{
+    const ul = line.match(/^\s*[-*•]\s+(.*)$/);
+    const ol = line.match(/^\s*(\d{1,3})[.)]\s+(.*)$/);
+    if(ul || ol){
+      flushPara();
+      const type = ul ? 'ul' : 'ol';
+      if(!list || list.type !== type){ flushList(); list = { type, start: ol ? parseInt(ol[1],10) : 1, items:[] }; }
+      list.items.push(richInline(ul ? ul[1] : ol[2]));
+    } else if(!line.trim()){ flushPara(); flushList(); }
+    else { flushList(); para.push(line.trim()); }
+  });
+  flushPara(); flushList();
+  if(blocks.length === 1 && blocks[0].type === 'p') return blocks[0].html;
+  return blocks.map(b=> b.type === 'p' ? `<p>${b.html}</p>`
+    : `<${b.type}${b.type === 'ol' && b.start !== 1 ? ` start="${b.start}"` : ''}>${b.items.map(i=>`<li>${i}</li>`).join('')}</${b.type}>`).join('');
+}
+const RICH_HINT = 'Puedes usar **negrita**, *cursiva*, listas con «- » o «1. » y una línea en blanco para separar párrafos.';
 function openMissionModal(mission){
   document.getElementById('missionModalTitle').textContent = mission.title;
   document.getElementById('missionModalSub').textContent = mission.meta;
-  document.getElementById('missionModalDesc').textContent = mission.detail || mission.desc;
+  document.getElementById('missionModalDesc').innerHTML = richText(mission.detail || mission.desc);
   document.getElementById('missionModalBackdrop').classList.add('active');
 }
 function closeMissionModal(){ document.getElementById('missionModalBackdrop').classList.remove('active'); }
@@ -4343,7 +4377,7 @@ function raggedPolygon(seed, opts){
           <span class="quest-stamp">${label}</span>
           <span class="quest-title">${esc(m.title)}</span>
           ${m.meta ? `<span class="quest-meta">${esc(m.meta)}</span>` : ''}
-          <span class="quest-desc">${esc(m.desc)}</span>
+          <span class="quest-desc">${richInline(m.desc)}</span>
           <span class="quest-read">Leer el encargo</span>
         </span>
         <span class="quest-pin" aria-hidden="true"></span>
@@ -4416,7 +4450,7 @@ function raggedPolygon(seed, opts){
       </div>
       <label class="be-field"><span>Línea corta (nivel, jugadores…)</span><input data-f="meta" value="${esc(m.meta)}" placeholder="Opcional" maxlength="80"></label>
       <label class="be-field"><span>Resumen en el papel del tablón</span><textarea data-f="desc" rows="2" maxlength="400">${esc(m.desc)}</textarea></label>
-      <label class="be-field"><span>Texto completo al abrir el encargo</span><textarea data-f="detail" rows="5" maxlength="4000">${esc(m.detail)}</textarea></label>
+      <label class="be-field"><span>Texto completo al abrir el encargo · ${esc(RICH_HINT)}</span><textarea data-f="detail" rows="5" maxlength="4000">${esc(m.detail)}</textarea></label>
     </div>`;
   }
   function historyRow(h, i, n){
@@ -4534,13 +4568,13 @@ function raggedPolygon(seed, opts){
     const next = milestones.find(m=>m.at !== null && m.at > q.current);
     return `<div class="side-quest">
       <h4>${esc(q.title || 'Misión secundaria')}</h4>
-      ${q.desc ? `<div class="m-desc">${esc(q.desc).replace(/\n/g,'<br>')}</div>` : ''}
+      ${q.desc ? `<div class="m-desc rich-text">${richText(q.desc)}</div>` : ''}
       <div class="recruit-progress">
         <div class="recruit-progress-top"><span>${esc(q.label || 'Progreso')}</span><span><b>${q.current}</b> / ${q.goal}</span></div>
         <div class="recruit-progress-track"><div class="recruit-progress-fill" style="width:${pct}%"></div></div>
-        ${next ? `<div class="recruit-reward">Siguiente hito (${next.at}): ${esc(next.text)}</div>` : ''}
+        ${next ? `<div class="recruit-reward">Siguiente hito (${next.at}): ${richInline(next.text)}</div>` : ''}
       </div>
-      ${milestones.length ? `<ul class="side-quest-milestones">${milestones.map(m=>`<li class="${m.at !== null && q.current >= m.at ? 'reached' : ''}">${m.at !== null ? `<b>${m.at}</b>` : ''}<span>${esc(m.text)}</span></li>`).join('')}</ul>` : ''}
+      ${milestones.length ? `<ul class="side-quest-milestones">${milestones.map(m=>`<li class="${m.at !== null && q.current >= m.at ? 'reached' : ''}">${m.at !== null ? `<b>${m.at}</b>` : ''}<span>${richInline(m.text)}</span></li>`).join('')}</ul>` : ''}
     </div>`;
   }
   function mountRoom(container, p){
@@ -4569,7 +4603,7 @@ function raggedPolygon(seed, opts){
         <input data-f="title" value="${esc(q.title)}" placeholder="Nombre de la misión secundaria" maxlength="80" aria-label="Título">
         <div class="be-actions"><button type="button" data-act="del" class="danger">Borrar</button></div>
       </div>
-      <label class="be-field"><span>Descripción que verá el jugador</span><textarea data-f="desc" rows="3" maxlength="2000">${esc(q.desc)}</textarea></label>
+      <label class="be-field"><span>Descripción que verá el jugador · ${esc(RICH_HINT)}</span><textarea data-f="desc" rows="3" maxlength="2000">${esc(q.desc)}</textarea></label>
       <div class="sq-counter">
         <label class="be-field"><span>Nombre del contador</span><input data-f="label" value="${esc(q.label)}" placeholder="Seguidores, Ecos robados…" maxlength="40"></label>
         <label class="be-field sq-num"><span>Actual</span><span class="sq-stepper"><button type="button" data-act="minus">−</button><input data-f="current" type="number" min="0" value="${q.current}"><button type="button" data-act="plus">+</button></span></label>
@@ -4941,7 +4975,7 @@ window.ctItemArt = itemArt;
         <h4>${esc(cleanName(it))}</h4>
         <div class="inspect-type">${esc(typeLine(it))}</div>
         <dl class="inspect-stats">${statLines(it).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-        <p class="inspect-desc">${esc(it.desc)}</p>
+        <div class="inspect-desc rich-text">${richText(it.desc)}</div>
         <div class="inspect-price"><span class="coin" aria-hidden="true"></span>${isSold(it) ? 'Ya tiene dueño' : it.price + ' PO'}</div>
       </div>`;
     if(window.innerWidth < 900 && !inspect.silent) panel.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'nearest'});
@@ -5091,7 +5125,7 @@ window.ctItemArt = itemArt;
   function entryRight(n){
     const e = entries[n-1];
     return `<div class="pg-inner"><dl class="pg-facts"><div><dt>Tipo</dt><dd>${esc(e.type)}</dd></div><div><dt>Dónde</dt><dd>${esc(e.biome)}</dd></div></dl>
-      <p class="pg-text">${unknown(e) ? 'El gremio aún no ha visto esta criatura. La página espera tinta.' : esc(e.desc)}</p><div class="pg-num">${n}</div></div>`;
+      <div class="pg-text rich-text">${unknown(e) ? 'El gremio aún no ha visto esta criatura. La página espera tinta.' : richText(e.desc)}</div><div class="pg-num">${n}</div></div>`;
   }
   window.ctTome = {
     getEntries: () => entries.map(e=>({ group:e.group, name:e.name, type:e.type, biome:e.biome, desc:e.desc })),
@@ -5256,7 +5290,7 @@ window.ctItemArt = itemArt;
       <h3>Para ${esc(p.name)}</h3>
       ${notices.map(n=>`<div class="dm-notice-item">
         ${n.title ? `<h4>${esc(n.title)}</h4>` : ''}
-        <p>${esc(n.text)}</p>
+        <div class="dm-notice-text rich-text">${richText(n.text)}</div>
         <div class="dm-notice-date">${fmt(n.sentAt)}</div>
       </div>`).join('')}
       ${preview ? '<div class="dm-notice-preview">Vista previa del DM: al entrar tú no se marca como leído.</div>' : ''}
@@ -5295,7 +5329,7 @@ window.ctItemArt = itemArt;
       <p class="be-hint">Le saldrá en pantalla la primera vez que entre en su sala. Después queda marcado como leído.</p>
       <div class="be-item">
         <label class="be-field"><span>Título (opcional)</span><input data-dn-title maxlength="80" placeholder="Una carta sin remitente…"></label>
-        <label class="be-field"><span>Mensaje</span><textarea data-dn-text rows="4" maxlength="3000" placeholder="Lo que quieres que lea al abrir su sala."></textarea></label>
+        <label class="be-field"><span>Mensaje · ${esc(RICH_HINT)}</span><textarea data-dn-text rows="4" maxlength="3000" placeholder="Lo que quieres que lea al abrir su sala."></textarea></label>
       </div>
       <div class="be-footer"><span class="be-status" data-dn-status></span><button type="button" class="be-save" data-dn-send>Enviar aviso</button></div>
       <div class="dn-history-title">Avisos enviados</div>
@@ -5848,7 +5882,7 @@ window.ctItemArt = itemArt;
         { key:'rarity', label:'Rareza', type:'select', options:RAR_OPTS }, { key:'price', label:'Precio (PO)', type:'number', min:0, step:10 },
         k==='armors' ? { key:'baseAC', label:'CA base (si es armadura)', max:40 } : { key:'dice', label: k==='weapons' ? 'Daño / CA' : 'Daño / CA (opcional)', max:40 },
         k==='armors' ? { key:'weight', label:'Peso (Ligera, Intermedia, Pesada)', type:'select', options:[['',''],['Ligera','Ligera'],['Intermedia','Intermedia'],['Pesada','Pesada']] } : { key:'sold', label:'Vendido', type:'check' },
-        { key:'desc', label:'Descripción', type:'textarea', rows:3, wide:true, max:800 },
+        { key:'desc', label:'Descripción · ' + RICH_HINT, type:'textarea', rows:3, wide:true, max:800 },
         k==='armors' ? { key:'sold', label:'Vendido', type:'check' } : null,
         { key:'img', label:'Imagen propia (opcional)', type:'image', wide:true, maxPx:320 }].filter(Boolean);
       listEditor(root.querySelector(`[data-subpane="${k}"]`), { items:cat[k], addLabel:'+ Añadir objeto', title:it=>`${it.name}${it.sold ? ' · vendido' : ''} · ${it.price || 0} PO`, onDirty:()=>markDirty(root,'adShop'),
@@ -5872,7 +5906,7 @@ window.ctItemArt = itemArt;
     listEditor(root.querySelector('#adBest'), { items, addLabel:'+ Añadir criatura', title:e=>`${e.group === 'Colosos' ? 'Coloso' : 'Criatura'} · ${e.name}`, onDirty:()=>markDirty(root,'adBest'), refreshOn:['group'],
       newItem:()=>({ id:uid(), group:'Criaturas', name:'', type:'', biome:'', desc:'' }),
       fields:[{ key:'name', label:'Nombre', max:80 }, { key:'group', label:'Sección', type:'select', options:[['Colosos','Colosos'],['Criaturas','Criaturas']] }, { key:'type', label:'Tipo', max:80 }, { key:'biome', label:'Dónde', max:120 },
-        { key:'desc', label:'Descripción', type:'textarea', rows:4, wide:true, max:2000 }] });
+        { key:'desc', label:'Descripción · ' + RICH_HINT, type:'textarea', rows:4, wide:true, max:2000 }] });
     root.querySelector('#adBestSave').addEventListener('click', ()=> doSave(root,'adBest', async f=>{
       const entries = items.filter(e=>e.name.trim()).map(e=>({ group:e.group, name:e.name.trim(), type:(e.type||'').trim(), biome:(e.biome||'').trim(), desc:(e.desc||'').trim() }));
       await f.saveDoc('bestiario','datos', { entries });
