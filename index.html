@@ -3042,11 +3042,29 @@ const changelog = [
   {date:'7 ago', iso:'2026-08-07', text:'Primera versión del portal: Portal, Gremio y Herrería.'}
 ];
 const CHANGELOG_DAYS = 31;
+const CHANGELOG_MONTHS = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
+/* Convierte "2 oct" en "2026-10-02". Sin año, usa el de baseIso o el más reciente que no quede en el futuro. */
+function changelogIso(date, baseIso){
+  const m = String(date || '').toLowerCase().match(/(\d{1,2})\s*(?:de\s+)?([a-zñ]{3})[a-zñ]*\.?(?:\s*(?:de\s+)?(\d{4}))?/);
+  if(!m || !CHANGELOG_MONTHS[m[2]]) return baseIso || '';
+  const day = +m[1], month = CHANGELOG_MONTHS[m[2]];
+  const md = `${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const keepBase = baseIso && String(baseIso).slice(5) === md;
+  let year = m[3] ? +m[3] : (keepBase ? +String(baseIso).slice(0,4) : new Date().getFullYear());
+  if(!m[3] && !keepBase && new Date(year, month - 1, day) > new Date()) year--;
+  return `${year}-${md}`;
+}
+function changelogRecent(list){
+  const limit = Date.now() - CHANGELOG_DAYS * 24 * 60 * 60 * 1000;
+  return (list || []).filter(c=>{
+    const iso = c.iso || changelogIso(c.date);
+    return !iso || new Date(iso + 'T23:59:59').getTime() >= limit;
+  });
+}
 function renderChangelog(){
   const el = document.getElementById('changelogPanel');
   if(!el) return;
-  const limit = Date.now() - CHANGELOG_DAYS * 24 * 60 * 60 * 1000;
-  const recent = changelog.filter(c=>!c.iso || new Date(c.iso + 'T23:59:59').getTime() >= limit);
+  const recent = changelogRecent(changelog);
   if(!recent.length){
     el.innerHTML = `<div class="changelog-item"><div class="changelog-text">Sin novedades en el último mes.</div></div>`;
     return;
@@ -5471,12 +5489,26 @@ window.ctItemArt = itemArt;
     pgText: (document.querySelector('#view-portal .progress-top .pg-count') || {}).textContent || '',
     percent: parseFloat(((document.querySelector('#view-portal .bar-fill') || {}).style || {}).width) || 0,
     note: (document.querySelector('#view-portal .progress-note') || {}).textContent || '',
-    changelog: typeof changelog !== 'undefined' ? changelog.map(c=>({ date:c.date, text:c.text })) : []
+    changelog: typeof changelog !== 'undefined' ? changelog.map(c=>({ date:c.date, iso:c.iso || changelogIso(c.date), text:c.text })) : []
   };
   window.renderChangelog = function(){
     const el = document.getElementById('changelogPanel'); if(!el) return;
-    el.innerHTML = portalState.changelog.map(c=>`<div class="changelog-item"><div class="changelog-date">${esc(c.date)}</div><div class="changelog-text">${esc(c.text)}</div></div>`).join('');
+    const recent = changelogRecent(portalState.changelog);
+    el.innerHTML = recent.length
+      ? recent.map(c=>`<div class="changelog-item"><div class="changelog-date">${esc(c.date)}</div><div class="changelog-text">${esc(c.text)}</div></div>`).join('')
+      : `<div class="changelog-item"><div class="changelog-text">Sin novedades en el último mes.</div></div>`;
   };
+  /* Las novedades guardadas en Firestore mandan. Las del código más nuevas que la última guardada
+     (y que aún no están allí) se añaden arriba, para que no se pierdan hasta que el DM guarde. */
+  function mergeChangelog(remote){
+    const list = remote.map(c=>({ date:c.date || '', iso:c.iso || changelogIso(c.date), text:c.text || '' }));
+    const newest = list.reduce((m,c)=> c.iso && c.iso > m ? c.iso : m, '');
+    const texts = new Set(list.map(c=>c.text.trim()));
+    const fresh = (typeof changelog !== 'undefined' ? changelog : [])
+      .filter(c=>c.iso && c.iso > newest && !texts.has(c.text.trim()))
+      .map(c=>({ date:c.date, iso:c.iso, text:c.text }));
+    return fresh.concat(list);
+  }
   function applyPortal(){
     const q = sel => document.querySelector('#view-portal ' + sel);
     if(q('.progress-top .lvl')) q('.progress-top .lvl').textContent = portalState.level;
@@ -5623,7 +5655,7 @@ window.ctItemArt = itemArt;
   /* ---------- Escuchar Firebase ---------- */
   function listen(){
     const f = window.ctFirebase; if(!f || !f.watchDoc) return;
-    f.watchDoc('portal','datos', d=>{ if(!d) return; ['level','pgText','note'].forEach(k=>{ if(typeof d[k] === 'string') portalState[k] = d[k]; }); if(typeof d.percent === 'number') portalState.percent = d.percent; if(Array.isArray(d.changelog)) portalState.changelog = d.changelog; applyPortal(); });
+    f.watchDoc('portal','datos', d=>{ if(!d) return; ['level','pgText','note'].forEach(k=>{ if(typeof d[k] === 'string') portalState[k] = d[k]; }); if(typeof d.percent === 'number') portalState.percent = d.percent; if(Array.isArray(d.changelog)) portalState.changelog = mergeChangelog(d.changelog); applyPortal(); });
     f.watchCollection('personajes', all=>{ if(!all) return; Object.entries(all).forEach(([id, data])=>{ const r = roster.find(x=>x.id === id); if(r) applyCharacter(r, data); }); refreshCharacters(); });
     f.watchDoc('tributo','datos', d=>{ if(!d || !Array.isArray(d.fallen)) return; fallen = d.fallen.map(x=>Object.assign({ id:uid(), lines:[] }, x)); refreshTribute(); });
     f.watchDoc('tienda','catalogo', d=>{ if(d) applyCatalog(d); });
@@ -5752,15 +5784,15 @@ window.ctItemArt = itemArt;
           ${field({ key:'note', label:'Nota bajo la barra', wide:true }, d.note)}
         </div>
       </div>
-      <div class="ad-card"><h4>Qué ha cambiado</h4><p class="be-hint">El primero de la lista sale arriba del todo.</p><div id="adChangelog"></div></div>
+      <div class="ad-card"><h4>Qué ha cambiado</h4><p class="be-hint">El primero de la lista sale arriba del todo. En el portal solo se ven las del último mes.</p><div id="adChangelog"></div></div>
       ${saveBar('adPortal')}`;
     bindFields(root.querySelector('.ad-grid'), d, ()=> markDirty(root,'adPortal'));
     const range = root.querySelector('input[type=range]');
     range.addEventListener('input', ()=>{ d.percent = Number(range.value); root.querySelector('#adPct').textContent = range.value + '%'; markDirty(root,'adPortal'); });
-    listEditor(root.querySelector('#adChangelog'), { items:d.changelog, addLabel:'+ Añadir novedad', title:c=>`${c.date} · ${c.text}`.slice(0,90), onDirty:()=>markDirty(root,'adPortal'), newItem:()=>({ date:new Date().toLocaleDateString('es-ES',{ day:'numeric', month:'short' }).replace('.',''), text:'' }),
+    listEditor(root.querySelector('#adChangelog'), { items:d.changelog, addLabel:'+ Añadir novedad', title:c=>`${c.date} · ${c.text}`.slice(0,90), onDirty:()=>markDirty(root,'adPortal'), newItem:()=>({ date:new Date().toLocaleDateString('es-ES',{ day:'numeric', month:'short' }).replace('.',''), iso:changelogIso(new Date().toLocaleDateString('es-ES',{ day:'numeric', month:'short' })), text:'' }),
       fields:[{ key:'date', label:'Fecha', max:20 }, { key:'text', label:'Texto', type:'textarea', rows:2, wide:true, max:400 }], refreshOn:['text'] });
     root.querySelector('#adPortalSave').addEventListener('click', ()=> doSave(root,'adPortal', async f=>{
-      const data = { level:d.level, pgText:d.pgText, percent:Number(d.percent) || 0, note:d.note, changelog:d.changelog.filter(c=>c.text.trim()).map(c=>({ date:c.date.trim(), text:c.text.trim() })) };
+      const data = { level:d.level, pgText:d.pgText, percent:Number(d.percent) || 0, note:d.note, changelog:d.changelog.filter(c=>c.text.trim()).map(c=>({ date:c.date.trim(), iso:changelogIso(c.date.trim(), c.iso), text:c.text.trim() })) };
       await f.saveDoc('portal','datos', data);
       Object.assign(portalState, clone(data)); applyPortal();
     }));
