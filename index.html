@@ -188,6 +188,28 @@ section.block{padding:3.2rem 1.5rem; max-width:1080px; margin:0 auto;}
 .recruit-progress-top input[type=number]:focus{outline:none; border-color:var(--room-color,var(--gold));}
 .recruit-progress-track{height:8px; margin-top:0.4rem; background:var(--bg-deep); border:1px solid var(--panel-line); border-radius:999px; overflow:hidden;}
 .recruit-progress-fill{height:100%; width:0; background:linear-gradient(90deg,var(--r-purple),var(--gold-bright)); transition:width 0.25s ease;}
+.dm-notice-backdrop{position:fixed; inset:0; z-index:9000; display:grid; place-items:center; padding:1.2rem; background:rgba(20,10,3,0.82); backdrop-filter:blur(2px); opacity:0; transition:opacity 0.25s ease;}
+.dm-notice-backdrop.active{opacity:1;}
+.dm-notice-letter{width:min(560px,100%); max-height:88vh; overflow-y:auto; padding:2.4rem 2.4rem 2rem; background:#efe0bf; color:#2a1a0c; border-top:4px solid var(--room-color); box-shadow:0 20px 60px rgba(0,0,0,0.55), inset 0 0 40px rgba(110,60,20,0.25); transform:translateY(12px) scale(0.98); transition:transform 0.3s cubic-bezier(.2,.9,.3,1.15);}
+.dm-notice-backdrop.active .dm-notice-letter{transform:none;}
+.dm-notice-eyebrow{font-family:'Inter', sans-serif; font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:#8b1e12;}
+.dm-notice-letter h3{font-family:'IM Fell English SC', 'Cinzel', serif; font-weight:400; font-size:2rem; line-height:1.1; margin:0.3rem 0 1rem; color:#2a1a0c;}
+.dm-notice-item{padding:0.9rem 0; border-top:1px dashed rgba(59,34,16,0.4);}
+.dm-notice-item h4{font-family:'Cinzel', serif; font-size:1rem; color:#2a1a0c; margin-bottom:0.35rem;}
+.dm-notice-item p{font-family:'Spectral', serif; font-size:1.05rem; line-height:1.65; white-space:pre-line; color:#2a1a0c;}
+.dm-notice-date{font-family:'IM Fell English', serif; font-style:italic; font-size:0.85rem; color:#6b4a2b; margin-top:0.4rem; text-align:right;}
+.dm-notice-preview{font-family:'Inter', sans-serif; font-size:0.72rem; color:#8b1e12; margin-top:0.6rem;}
+.dm-notice-close{display:block; margin:1.2rem auto 0; background:#2a1a0c; color:#efe0bf; border:none; border-radius:4px; padding:0.7rem 1.6rem; font-family:'Cinzel', serif; font-size:0.9rem; cursor:pointer;}
+.dm-notice-close:hover{background:#8b1e12;}
+#dmNoticeEditor select{width:auto; min-width:220px;}
+.dn-history-title{font-family:'Inter', sans-serif; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); margin:1.2rem 0 0.5rem;}
+.dn-row{padding:0.6rem 0; border-top:1px solid var(--panel-line);}
+.dn-row-main{font-family:'Spectral', serif; font-size:0.9rem; color:var(--text);}
+.dn-row-meta{display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; font-family:'Inter', sans-serif; font-size:0.7rem; color:var(--text-dim); margin-top:0.25rem;}
+.dn-row-meta button{margin-left:auto; background:transparent; border:1px solid var(--panel-line); border-radius:4px; color:var(--text-dim); padding:0.25rem 0.5rem; font-size:0.7rem; cursor:pointer;}
+.dn-row-meta button:hover{border-color:var(--r-red); color:#e0746a;}
+.dn-state.pending{color:var(--gold-bright); font-weight:600;}
+.dn-state.seen{color:var(--text-dim);}
 .recruit-reward{font-family:'Inter'; font-size:0.72rem; color:var(--gold-bright); margin-top:0.65rem;}
 .karma-panel{margin-top:1.1rem; padding:1rem 0.8rem 0.8rem; background:rgba(6,10,17,0.32); border:1px solid var(--panel-line); border-radius:6px;}
 .karma-panel .karma-label{display:flex; justify-content:space-between; align-items:baseline; font-family:'Inter'; font-size:0.72rem; color:var(--text-dim);}
@@ -1386,6 +1408,24 @@ body.rework-lock{overflow:hidden;}
 .be-status{font-family:'Inter', sans-serif; font-size:0.75rem; color:var(--text-dim);}
 .be-save{background:var(--gold); border:none; border-radius:5px; color:#0B121C; padding:0.65rem 1.2rem; font-family:'Inter', sans-serif; font-weight:600; font-size:0.82rem; cursor:pointer;}
 .be-save.pending{box-shadow:0 0 0 3px rgba(232,197,99,0.35);}
+.side-quests-box .side-quest{margin-top:1rem; padding-top:0.9rem; border-top:1px solid var(--panel-line);}
+.side-quests-box .side-quest:first-of-type{border-top:none; padding-top:0;}
+.side-quests-box .side-quest h4{font-family:'Cinzel'; font-size:0.95rem; color:var(--text);}
+.side-quests-box .recruit-reward{font-family:'Spectral'; font-style:italic; font-size:0.82rem; color:var(--gold-bright); margin-top:0.45rem;}
+.side-quest-milestones{list-style:none; margin:0.7rem 0 0; padding:0; display:grid; gap:0.3rem;}
+.side-quest-milestones li{display:flex; gap:0.6rem; align-items:baseline; font-family:'Spectral'; font-size:0.85rem; color:var(--text-dim); opacity:0.75;}
+.side-quest-milestones li b{min-width:1.8rem; font-family:'Inter'; font-size:0.72rem; color:var(--text-dim);}
+.side-quest-milestones li.reached{opacity:1; color:var(--text);}
+.side-quest-milestones li.reached b{color:var(--gold-bright);}
+.side-quest-milestones li.reached span::after{content:' ✓'; color:var(--gold-bright);}
+.sq-picker{margin-bottom:1rem;}
+.sq-picker select{width:auto; min-width:220px; background:var(--panel); border:1px solid var(--panel-line); border-radius:5px; color:var(--text); padding:0.5rem 0.6rem; font-family:'Inter', sans-serif; font-size:0.85rem;}
+.sq-counter{display:grid; grid-template-columns:1fr auto auto; gap:0.6rem; align-items:end;}
+.sq-num input{width:4.5rem !important; text-align:center;}
+.sq-stepper{display:flex; gap:0.25rem; align-items:center;}
+.sq-stepper button{background:transparent; border:1px solid var(--panel-line); border-radius:4px; color:var(--gold-bright); width:2rem; height:2.1rem; cursor:pointer; font-size:1rem;}
+.sq-stepper button:hover{border-color:var(--gold);}
+@media (max-width:600px){ .sq-counter{grid-template-columns:1fr 1fr;} .sq-counter > .be-field:first-child{grid-column:1 / -1;} }
 
 /* ---------------- HERRERÍA · objetos de vex y efectos mágicos ---------------- */
 .shelf-mini svg, .shelf-item-art svg, .listing-art svg, .consign-preview-art svg{overflow:visible;}
@@ -2933,75 +2973,103 @@ function cancelForjaSlot(catKey){
 }
 
 const changelog = [
-  {date:'2 oct', text:'Nuevo sistema de Venta: los jugadores pueden enviar solicitudes de armas con vendedor, objeto, característica y precio, y el DM puede aprobarlas o rechazarlas desde su zona.'},
-  {date:'21 sep', text:'Actualización del gremio: misión especial completada (+30 PG), penalización por muerte (-20 PG) y progreso de 105 a 115 PG.'},
-  {date:'21 sep', text:'Birsha ha muerto tras resbalarse y caer por un puente.'},
-  {date:'21 sep', text:'Itzel se une al gremio de las ocho sombras.'},
-  {date:'21 sep', text:'Añadido un tributo a los caídos.'},
-  {date:'13 sep', text:'Nueva experiencia responsive: la página adapta automáticamente navegación, tarjetas, reglas y salas para móvil o PC desde la misma dirección.'},
-  {date:'13 sep', text:'Salas personales ampliadas: cajas de texto autoajustables, recursos mejor organizados en móvil y acceso privado actualizado para los personajes.'},
-  {date:'13 sep', text:'Panel de Gremios reorganizado: Vinculo de las ocho sombras y Los Otros muestran tarjetas con retrato, identidad y acceso a sus salas personales.'},
-  {date:'13 sep', text:'Misiones renovadas: nuevas aventuras, descripciones completas al pulsar cada tarjeta y misión especial Rescate en la nieve.'},
-  {date:'13 sep', text:'Historia actualizada con el Torneo de Piedra Hueca, donde Itzel se proclama campeona.'},
-  {date:'6 sep', text:'Añadido un botón para volver al selector desde la contraseña de la sala de otro personaje.'},
-  {date:'6 sep', text:'Pulido visual general: fondo ambiental animado, iluminación reactiva al cursor, transiciones de entrada, splash más elaborado y respeto por reducción de movimiento.'},
-  {date:'6 sep', text:'Corregido el diseño del Bastión: sus habitaciones vuelven a alinearse a la izquierda y el texto largo se adapta al ancho disponible.'},
-  {date:'6 sep', text:'Simplificada la presentación del Bastión: eliminada la etiqueta «Desbloqueada» de sus habitaciones.'},
-  {date:'6 sep', text:'Bastión Gremial rediseñado: habitaciones desbloqueadas por nivel del gremio, sin costes de PG salvo el Santuario de Guerra.'},
-  {date:'6 sep', text:'Actualizado el sistema de PG: nuevas recompensas por misión y modificadores revisados.'},
-  {date:'6 sep', text:'Añadido Loot de Caza en Reglas: extracción de materiales mediante pruebas de habilidad según criatura y VD.'},
-  {date:'6 sep', text:'Catálogo de la Herrería actualizado con 10 armas, 10 armaduras y 10 accesorios nuevos.'},
-  {date:'6 sep', text:'Fabricación corregida: los desplegables y nombres de artesano ya no se reinician durante la actualización de los puestos.'},
-  {date:'1 sep', text:'Fabricación completa: las 164 recetas del documento original, todas con el precio recalculado.'},
-  {date:'31 ago', text:'Nueva pestaña Fabricación: 8 puestos compartidos en tiempo real, filtro de materiales, y ~40 recetas de un sistema de precios recalculado de cero. Faltan el resto de las ~140 recetas, se irán añadiendo por categoría.'},
-  {date:'22 ago', text:'Injertos monstruosos: solo se pueden cosechar de un miniboss, superando Inteligencia CD 20.'},
-  {date:'22 ago', text:'Reglas ampliadas: Armas de fuego (con tabla de competencias), Armas cambiantes e Injertos monstruosos, todo redactado de cero para no copiar el manual original.'},
-  {date:'16 ago', text:'Añadido el campo "Dinero" a cada miembro del Gremio B.'},
-  {date:'16 ago', text:'Gremio B ahora tiene un bloque de equipo por cada uno de sus 6 miembros, no uno compartido.'},
-  {date:'16 ago', text:'Herrería ampliada: mínimo 5 objetos Comunes y 3 Infrecuentes por categoría (armas, armaduras, accesorios).'},
-  {date:'16 ago', text:'Nuevo "Gremio B" dentro de Mi Personaje: registro rápido de equipo compartido (6 huecos) para uso del DM.'},
-  {date:'16 ago', text:'Se une Adalman al Gremio B — Necropolitano, Nigromante (Maestro Pálido).'},
-  {date:'16 ago', text:'Renovados 6 objetos de la Herrería (armas, armaduras y accesorios), priorizando rareza común e infrecuente.'},
-  {date:'16 ago', text:'Gremio a Nivel 4 (105 PG). Therian pasa de invitada a miembro de pleno derecho — ahora sois 6 en el Gremio principal.'},
-  {date:'16 ago', text:'Torneo del Coliseo ajustado a 6vs6.'},
-  {date:'16 ago', text:'Armas mágicas comunes de la Herrería renovadas con nombres y efectos nuevos.'},
-  {date:'16 ago', text:'Primera entrada real del Bestiario: la Banshee, con un glifo propio dibujado para ella.'},
-  {date:'16 ago', text:'Colores de los avatares del header: Itzel en negro, DM en blanco.'},
-  {date:'15 ago', text:'Therian entra con espacio propio en Mi Personaje (Mochila y Equipo), avatar en el header y arte real en Galería e Invitados.'},
-  {date:'15 ago', text:'Los avatares del header ahora son clicables: llevan directo a la Mochila de ese personaje (o a la Zona DM).'},
-  {date:'15 ago', text:'Añadida la categoría "Especial" en Misiones, con el Torneo del Coliseo.'},
-  {date:'15 ago', text:'Historia rellenada con las primeras misiones jugadas: Axeholm, La tumba de Delian y el Tutorial.'},
-  {date:'15 ago', text:'Nuevo apartado "Reglas específicas" en Reglas (sin munición, conjuros sin componentes de coste).'},
-  {date:'10 ago', text:'Limpieza de código: comentarios internos eliminados y líneas en blanco colapsadas.'},
-  {date:'10 ago', text:'Nueva pestaña Reglas: sistema de PG, Bastión Gremial (precios revisados y encarecidos), slots de objetos mágicos, y descansos/raciones — todo dentro de la web, sin depender de un documento externo.'},
-  {date:'10 ago', text:'Quitado el movimiento del mapa al hacer scroll (parallax) — se quedó solo estático, sin distracciones.'},
-  {date:'10 ago', text:'Añadidas las primeras misiones a Misiones: un oneshot fácil, uno medio y La Casa de la Muerte en difícil (nivel 3, 5 jugadores).'},
-  {date:'10 ago', text:'"Manuales de Reglas" en pausa hasta tener el documento de reglas homebrew en Google Drive.'},
-  {date:'9 ago', text:'Modo presentación (pantalla completa sin menú) para compartir el Portal en una pantalla grande durante la sesión.'},
-  {date:'9 ago', text:'Deshacer último cambio en las notas privadas del DM.'},
-  {date:'9 ago', text:'Confirmación de guardado más visible (aviso emergente) para Mochila, Equipo y notas del DM.'},
-  {date:'9 ago', text:'La web se puede "instalar" como app desde el móvil (icono propio, sin barra del navegador).'},
-  {date:'9 ago', text:'Brillo que sigue al cursor en botones y tarjetas doradas.'},
-  {date:'9 ago', text:'Mapa comprimido de nuevo para aligerar el archivo, y estructura lista para abrir un mapa de detalle de Piedra Hueca.'},
-  {date:'9 ago', text:'Detalles ambientales escondidos por toda la web: antorchas, plantas, dados y fuegos fatuos animados.'},
-  {date:'9 ago', text:'Splash de carga con el crest pulsando, parallax sutil en el mapa, y zoom al pasar el ratón por la Galería.'},
-  {date:'9 ago', text:'Pulido visual: transición suave entre pestañas, textura de grano, esquinas doradas en el mapa, favicon propio y separadores decorativos.'},
-  {date:'9 ago', text:'Menú convertido en desplegable (más rápido en móvil), y DM ahora vive dentro de "Mi Personaje" en vez de ser una pestaña propia.'},
-  {date:'9 ago', text:'"Colosos" pasa a llamarse Bestiario, con un carrusel nuevo para monstruos comunes además de los Colosales.'},
-  {date:'9 ago', text:'"Historia" pasa a llamarse Misiones, con tarjetas de dificultad (Fácil/Medio/Difícil) encima de la línea temporal.'},
-  {date:'9 ago', text:'Eliminado World Anvil de toda la web (acceso, footer y mapa), y quitado el acceso a Bastión del Gremio.'},
-  {date:'9 ago', text:'Registro de Inventario Mágico: de desplegables a texto libre por hueco, con guardado automático.'},
-  {date:'9 ago', text:'Añadida la Galería de Arte y el carrusel de Personajes Invitados en el Gremio.'},
-  {date:'8 ago', text:'Añadida la Mochila personal por personaje, con guardado automático en la nube.'},
-  {date:'8 ago', text:'Mapa del mundo grande en el Portal, y accesos rápidos rediseñados como iconos grandes.'},
-  {date:'8 ago', text:'Herrería ampliada: más objetos mágicos, rareza renombrada (Común → Legendario) y precios por objeto.'},
-  {date:'7 ago', text:'Arte real de los 5 personajes del Gremio, y añadido el Gremio B (PNJ narrativos).'},
-  {date:'7 ago', text:'Primera versión del portal: Portal, Gremio y Herrería.'}
+  {date:'21 dic', iso:'2026-12-21', text:'Misiones secundarias de personaje: cada sala tiene ahora su objetivo continuo con contador e hitos, y el DM los edita desde su panel.'},
+  {date:'21 dic', iso:'2026-12-21', text:'Avisos del DM: el Dungeon Master puede dejar un mensaje a un personaje y le aparecerá la primera vez que entre en su sala.'},
+  {date:'21 dic', iso:'2026-12-21', text:'Novedades más limpias: aquí solo se muestran los cambios del último mes.'},
+  {date:'2 oct', iso:'2026-10-02', text:'Nuevo sistema de Venta: los jugadores pueden enviar solicitudes de armas con vendedor, objeto, característica y precio, y el DM puede aprobarlas o rechazarlas desde su zona.'},
+  {date:'21 sep', iso:'2026-09-21', text:'Actualización del gremio: misión especial completada (+30 PG), penalización por muerte (-20 PG) y progreso de 105 a 115 PG.'},
+  {date:'21 sep', iso:'2026-09-21', text:'Birsha ha muerto tras resbalarse y caer por un puente.'},
+  {date:'21 sep', iso:'2026-09-21', text:'Itzel se une al gremio de las ocho sombras.'},
+  {date:'21 sep', iso:'2026-09-21', text:'Añadido un tributo a los caídos.'},
+  {date:'13 sep', iso:'2026-09-13', text:'Nueva experiencia responsive: la página adapta automáticamente navegación, tarjetas, reglas y salas para móvil o PC desde la misma dirección.'},
+  {date:'13 sep', iso:'2026-09-13', text:'Salas personales ampliadas: cajas de texto autoajustables, recursos mejor organizados en móvil y acceso privado actualizado para los personajes.'},
+  {date:'13 sep', iso:'2026-09-13', text:'Panel de Gremios reorganizado: Vinculo de las ocho sombras y Los Otros muestran tarjetas con retrato, identidad y acceso a sus salas personales.'},
+  {date:'13 sep', iso:'2026-09-13', text:'Misiones renovadas: nuevas aventuras, descripciones completas al pulsar cada tarjeta y misión especial Rescate en la nieve.'},
+  {date:'13 sep', iso:'2026-09-13', text:'Historia actualizada con el Torneo de Piedra Hueca, donde Itzel se proclama campeona.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Añadido un botón para volver al selector desde la contraseña de la sala de otro personaje.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Pulido visual general: fondo ambiental animado, iluminación reactiva al cursor, transiciones de entrada, splash más elaborado y respeto por reducción de movimiento.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Corregido el diseño del Bastión: sus habitaciones vuelven a alinearse a la izquierda y el texto largo se adapta al ancho disponible.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Simplificada la presentación del Bastión: eliminada la etiqueta «Desbloqueada» de sus habitaciones.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Bastión Gremial rediseñado: habitaciones desbloqueadas por nivel del gremio, sin costes de PG salvo el Santuario de Guerra.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Actualizado el sistema de PG: nuevas recompensas por misión y modificadores revisados.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Añadido Loot de Caza en Reglas: extracción de materiales mediante pruebas de habilidad según criatura y VD.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Catálogo de la Herrería actualizado con 10 armas, 10 armaduras y 10 accesorios nuevos.'},
+  {date:'6 sep', iso:'2026-09-06', text:'Fabricación corregida: los desplegables y nombres de artesano ya no se reinician durante la actualización de los puestos.'},
+  {date:'1 sep', iso:'2026-09-01', text:'Fabricación completa: las 164 recetas del documento original, todas con el precio recalculado.'},
+  {date:'31 ago', iso:'2026-08-31', text:'Nueva pestaña Fabricación: 8 puestos compartidos en tiempo real, filtro de materiales, y ~40 recetas de un sistema de precios recalculado de cero. Faltan el resto de las ~140 recetas, se irán añadiendo por categoría.'},
+  {date:'22 ago', iso:'2026-08-22', text:'Injertos monstruosos: solo se pueden cosechar de un miniboss, superando Inteligencia CD 20.'},
+  {date:'22 ago', iso:'2026-08-22', text:'Reglas ampliadas: Armas de fuego (con tabla de competencias), Armas cambiantes e Injertos monstruosos, todo redactado de cero para no copiar el manual original.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Añadido el campo "Dinero" a cada miembro del Gremio B.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Gremio B ahora tiene un bloque de equipo por cada uno de sus 6 miembros, no uno compartido.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Herrería ampliada: mínimo 5 objetos Comunes y 3 Infrecuentes por categoría (armas, armaduras, accesorios).'},
+  {date:'16 ago', iso:'2026-08-16', text:'Nuevo "Gremio B" dentro de Mi Personaje: registro rápido de equipo compartido (6 huecos) para uso del DM.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Se une Adalman al Gremio B — Necropolitano, Nigromante (Maestro Pálido).'},
+  {date:'16 ago', iso:'2026-08-16', text:'Renovados 6 objetos de la Herrería (armas, armaduras y accesorios), priorizando rareza común e infrecuente.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Gremio a Nivel 4 (105 PG). Therian pasa de invitada a miembro de pleno derecho — ahora sois 6 en el Gremio principal.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Torneo del Coliseo ajustado a 6vs6.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Armas mágicas comunes de la Herrería renovadas con nombres y efectos nuevos.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Primera entrada real del Bestiario: la Banshee, con un glifo propio dibujado para ella.'},
+  {date:'16 ago', iso:'2026-08-16', text:'Colores de los avatares del header: Itzel en negro, DM en blanco.'},
+  {date:'15 ago', iso:'2026-08-15', text:'Therian entra con espacio propio en Mi Personaje (Mochila y Equipo), avatar en el header y arte real en Galería e Invitados.'},
+  {date:'15 ago', iso:'2026-08-15', text:'Los avatares del header ahora son clicables: llevan directo a la Mochila de ese personaje (o a la Zona DM).'},
+  {date:'15 ago', iso:'2026-08-15', text:'Añadida la categoría "Especial" en Misiones, con el Torneo del Coliseo.'},
+  {date:'15 ago', iso:'2026-08-15', text:'Historia rellenada con las primeras misiones jugadas: Axeholm, La tumba de Delian y el Tutorial.'},
+  {date:'15 ago', iso:'2026-08-15', text:'Nuevo apartado "Reglas específicas" en Reglas (sin munición, conjuros sin componentes de coste).'},
+  {date:'10 ago', iso:'2026-08-10', text:'Limpieza de código: comentarios internos eliminados y líneas en blanco colapsadas.'},
+  {date:'10 ago', iso:'2026-08-10', text:'Nueva pestaña Reglas: sistema de PG, Bastión Gremial (precios revisados y encarecidos), slots de objetos mágicos, y descansos/raciones — todo dentro de la web, sin depender de un documento externo.'},
+  {date:'10 ago', iso:'2026-08-10', text:'Quitado el movimiento del mapa al hacer scroll (parallax) — se quedó solo estático, sin distracciones.'},
+  {date:'10 ago', iso:'2026-08-10', text:'Añadidas las primeras misiones a Misiones: un oneshot fácil, uno medio y La Casa de la Muerte en difícil (nivel 3, 5 jugadores).'},
+  {date:'10 ago', iso:'2026-08-10', text:'"Manuales de Reglas" en pausa hasta tener el documento de reglas homebrew en Google Drive.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Modo presentación (pantalla completa sin menú) para compartir el Portal en una pantalla grande durante la sesión.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Deshacer último cambio en las notas privadas del DM.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Confirmación de guardado más visible (aviso emergente) para Mochila, Equipo y notas del DM.'},
+  {date:'9 ago', iso:'2026-08-09', text:'La web se puede "instalar" como app desde el móvil (icono propio, sin barra del navegador).'},
+  {date:'9 ago', iso:'2026-08-09', text:'Brillo que sigue al cursor en botones y tarjetas doradas.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Mapa comprimido de nuevo para aligerar el archivo, y estructura lista para abrir un mapa de detalle de Piedra Hueca.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Detalles ambientales escondidos por toda la web: antorchas, plantas, dados y fuegos fatuos animados.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Splash de carga con el crest pulsando, parallax sutil en el mapa, y zoom al pasar el ratón por la Galería.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Pulido visual: transición suave entre pestañas, textura de grano, esquinas doradas en el mapa, favicon propio y separadores decorativos.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Menú convertido en desplegable (más rápido en móvil), y DM ahora vive dentro de "Mi Personaje" en vez de ser una pestaña propia.'},
+  {date:'9 ago', iso:'2026-08-09', text:'"Colosos" pasa a llamarse Bestiario, con un carrusel nuevo para monstruos comunes además de los Colosales.'},
+  {date:'9 ago', iso:'2026-08-09', text:'"Historia" pasa a llamarse Misiones, con tarjetas de dificultad (Fácil/Medio/Difícil) encima de la línea temporal.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Eliminado World Anvil de toda la web (acceso, footer y mapa), y quitado el acceso a Bastión del Gremio.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Registro de Inventario Mágico: de desplegables a texto libre por hueco, con guardado automático.'},
+  {date:'9 ago', iso:'2026-08-09', text:'Añadida la Galería de Arte y el carrusel de Personajes Invitados en el Gremio.'},
+  {date:'8 ago', iso:'2026-08-08', text:'Añadida la Mochila personal por personaje, con guardado automático en la nube.'},
+  {date:'8 ago', iso:'2026-08-08', text:'Mapa del mundo grande en el Portal, y accesos rápidos rediseñados como iconos grandes.'},
+  {date:'8 ago', iso:'2026-08-08', text:'Herrería ampliada: más objetos mágicos, rareza renombrada (Común → Legendario) y precios por objeto.'},
+  {date:'7 ago', iso:'2026-08-07', text:'Arte real de los 5 personajes del Gremio, y añadido el Gremio B (PNJ narrativos).'},
+  {date:'7 ago', iso:'2026-08-07', text:'Primera versión del portal: Portal, Gremio y Herrería.'}
 ];
+const CHANGELOG_DAYS = 31;
+const CHANGELOG_MONTHS = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
+/* Convierte "2 oct" en "2026-10-02". Sin año, usa el de baseIso o el más reciente que no quede en el futuro. */
+function changelogIso(date, baseIso){
+  const m = String(date || '').toLowerCase().match(/(\d{1,2})\s*(?:de\s+)?([a-zñ]{3})[a-zñ]*\.?(?:\s*(?:de\s+)?(\d{4}))?/);
+  if(!m || !CHANGELOG_MONTHS[m[2]]) return baseIso || '';
+  const day = +m[1], month = CHANGELOG_MONTHS[m[2]];
+  const md = `${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const keepBase = baseIso && String(baseIso).slice(5) === md;
+  let year = m[3] ? +m[3] : (keepBase ? +String(baseIso).slice(0,4) : new Date().getFullYear());
+  if(!m[3] && !keepBase && new Date(year, month - 1, day) > new Date()) year--;
+  return `${year}-${md}`;
+}
+function changelogRecent(list){
+  const limit = Date.now() - CHANGELOG_DAYS * 24 * 60 * 60 * 1000;
+  return (list || []).filter(c=>{
+    const iso = c.iso || changelogIso(c.date);
+    return !iso || new Date(iso + 'T23:59:59').getTime() >= limit;
+  });
+}
 function renderChangelog(){
   const el = document.getElementById('changelogPanel');
   if(!el) return;
-  el.innerHTML = changelog.map(c=>`
+  const recent = changelogRecent(changelog);
+  if(!recent.length){
+    el.innerHTML = `<div class="changelog-item"><div class="changelog-text">Sin novedades en el último mes.</div></div>`;
+    return;
+  }
+  el.innerHTML = recent.map(c=>`
     <div class="changelog-item">
       <div class="changelog-date">${c.date}</div>
       <div class="changelog-text">${c.text}</div>
@@ -4430,6 +4498,168 @@ function raggedPolygon(seed, opts){
 })();
 
 /* ============================================================
+   MISIONES SECUNDARIAS DE PERSONAJE
+   Objetivo continuo con contador e hitos. Lo edita el DM y el
+   jugador lo ve en su sala. Se guarda en mochilas/{id}.sideQuests
+   ============================================================ */
+(function sideQuests(){
+  function roster(){
+    const main = (window.ctParty || []).map(p=>({id:p.id, name:(typeof guildDisplay !== 'undefined' && guildDisplay[p.id]) ? guildDisplay[p.id][0] : p.name}));
+    const others = (typeof gremioB !== 'undefined' ? gremioB : []).map(m=>({id:guildCardId(m), name:m.name}));
+    return main.concat(others);
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function toInt(v, d){ const n = parseInt(v,10); return Number.isFinite(n) ? n : d; }
+  function cleanQuest(q){
+    const goal = Math.max(1, toInt(q.goal, 10));
+    return {
+      id: q.id || uid(),
+      title: String(q.title || '').trim(),
+      desc: String(q.desc || '').trim(),
+      label: String(q.label || '').trim(),
+      current: Math.max(0, Math.min(goal, toInt(q.current, 0))),
+      goal,
+      milestones: String(q.milestones || '').trim()
+    };
+  }
+  function parseMilestones(text){
+    return String(text || '').split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{
+      const m = line.match(/^(\d+)\s*[:\-–·.)]\s*(.+)$/);
+      return m ? {at:parseInt(m[1],10), text:m[2]} : {at:null, text:line};
+    });
+  }
+
+  /* --- Vista del jugador, dentro de su sala --- */
+  function questCard(q){
+    const pct = Math.round((q.current / q.goal) * 100);
+    const milestones = parseMilestones(q.milestones);
+    const next = milestones.find(m=>m.at !== null && m.at > q.current);
+    return `<div class="side-quest">
+      <h4>${esc(q.title || 'Misión secundaria')}</h4>
+      ${q.desc ? `<div class="m-desc">${esc(q.desc).replace(/\n/g,'<br>')}</div>` : ''}
+      <div class="recruit-progress">
+        <div class="recruit-progress-top"><span>${esc(q.label || 'Progreso')}</span><span><b>${q.current}</b> / ${q.goal}</span></div>
+        <div class="recruit-progress-track"><div class="recruit-progress-fill" style="width:${pct}%"></div></div>
+        ${next ? `<div class="recruit-reward">Siguiente hito (${next.at}): ${esc(next.text)}</div>` : ''}
+      </div>
+      ${milestones.length ? `<ul class="side-quest-milestones">${milestones.map(m=>`<li class="${m.at !== null && q.current >= m.at ? 'reached' : ''}">${m.at !== null ? `<b>${m.at}</b>` : ''}<span>${esc(m.text)}</span></li>`).join('')}</ul>` : ''}
+    </div>`;
+  }
+  function mountRoom(container, p){
+    if(!container || !p || !window.ctFirebase) return;
+    const grid = container.querySelector('.mi-room-grid');
+    if(!grid) return;
+    window.ctFirebase.loadChar(p.id).then(data=>{
+      const quests = (Array.isArray(data.sideQuests) ? data.sideQuests : []).map(cleanQuest);
+      if(!quests.length || !document.body.contains(grid) || grid.querySelector('#miSideQuests')) return;
+      const box = document.createElement('div');
+      box.className = 'mi-room-box full mission-tier side-quests-box';
+      box.id = 'miSideQuests';
+      box.style.setProperty('--tier-color', 'var(--room-color)');
+      box.innerHTML = `<h3>${quests.length > 1 ? 'Misiones secundarias' : 'Misión secundaria'}</h3>
+        <div class="tier-sub">Objetivo personal · lo actualiza el DM</div>
+        ${quests.map(questCard).join('')}`;
+      const imageBox = grid.querySelector('.mi-image-box');
+      grid.insertBefore(box, imageBox || null);
+    }).catch(err=>console.error('No se pudieron cargar las misiones secundarias', err));
+  }
+
+  /* --- Editor en la zona del DM --- */
+  function questRow(q, i){
+    return `<div class="be-item" data-i="${i}">
+      <div class="be-item-head">
+        <input data-f="title" value="${esc(q.title)}" placeholder="Nombre de la misión secundaria" maxlength="80" aria-label="Título">
+        <div class="be-actions"><button type="button" data-act="del" class="danger">Borrar</button></div>
+      </div>
+      <label class="be-field"><span>Descripción que verá el jugador</span><textarea data-f="desc" rows="3" maxlength="2000">${esc(q.desc)}</textarea></label>
+      <div class="sq-counter">
+        <label class="be-field"><span>Nombre del contador</span><input data-f="label" value="${esc(q.label)}" placeholder="Seguidores, Ecos robados…" maxlength="40"></label>
+        <label class="be-field sq-num"><span>Actual</span><span class="sq-stepper"><button type="button" data-act="minus">−</button><input data-f="current" type="number" min="0" value="${q.current}"><button type="button" data-act="plus">+</button></span></label>
+        <label class="be-field sq-num"><span>Objetivo</span><input data-f="goal" type="number" min="1" value="${q.goal}"></label>
+      </div>
+      <label class="be-field"><span>Hitos, uno por línea con el formato «número: recompensa»</span><textarea data-f="milestones" rows="3" maxlength="2000" placeholder="3: Bautizo de sangre&#10;6: Capa del Primer Fiel (objeto maravilloso, infrecuente)">${esc(q.milestones)}</textarea></label>
+    </div>`;
+  }
+  function mountEditor(container){
+    if(!container || container.querySelector('#sideQuestEditor')) return;
+    const people = roster();
+    const box = document.createElement('div');
+    box.className = 'dm-notes-box dm-dashboard board-editor';
+    box.id = 'sideQuestEditor';
+    box.innerHTML = `<h3>Misiones secundarias de personaje</h3>
+      <div class="dm-warn">El jugador las ve en su sala, con el contador y los hitos. Solo se cambian desde aquí.</div>
+      <label class="be-field sq-picker"><span>Personaje</span><select id="sqChar">${people.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+      <div id="sqList"></div>
+      <div class="be-footer"><span class="be-status" id="sqStatus"></span><button type="button" class="be-save" id="sqSave">Guardar cambios</button></div>`;
+    container.appendChild(box);
+    const select = box.querySelector('#sqChar');
+    const list = box.querySelector('#sqList');
+    const status = box.querySelector('#sqStatus');
+    const save = box.querySelector('#sqSave');
+    let draft = [], dirty = false, loading = 0;
+    function setDirty(v){ dirty = v; save.classList.toggle('pending', v); if(v) status.textContent = 'Hay cambios sin guardar.'; }
+    function paint(){
+      list.innerHTML = `<button type="button" class="be-add" data-add>+ Añadir misión secundaria</button>` +
+        (draft.length ? draft.map(questRow).join('') : '<p class="be-empty">Este personaje no tiene misiones secundarias.</p>');
+      list.querySelectorAll('textarea').forEach(t=>{ if(typeof autoGrowTextarea === 'function') autoGrowTextarea(t); });
+    }
+    function load(){
+      const id = select.value; const ticket = ++loading;
+      list.innerHTML = '<p class="be-empty">Cargando…</p>'; status.textContent = ''; setDirty(false);
+      if(!window.ctFirebase){ list.innerHTML = '<p class="be-empty">Sin conexión a la base de datos.</p>'; return; }
+      window.ctFirebase.loadChar(id).then(data=>{
+        if(ticket !== loading) return;
+        draft = (Array.isArray(data.sideQuests) ? data.sideQuests : []).map(cleanQuest);
+        paint();
+      }).catch(()=>{ if(ticket === loading) list.innerHTML = '<p class="be-empty">No se pudo cargar.</p>'; });
+    }
+    let lastChar = select.value;
+    select.addEventListener('change', ()=>{
+      if(dirty && !confirmLeave()){ select.value = lastChar; return; }
+      lastChar = select.value; load();
+    });
+    function confirmLeave(){
+      status.textContent = 'Guarda o vuelve a elegir el personaje para descartar los cambios.';
+      if(save.dataset.warned === lastChar){ save.dataset.warned = ''; return true; }
+      save.dataset.warned = lastChar; return false;
+    }
+    list.addEventListener('input', e=>{
+      const row = e.target.closest('.be-item'); if(!row || !e.target.dataset.f) return;
+      draft[Number(row.dataset.i)][e.target.dataset.f] = e.target.value; setDirty(true);
+    });
+    list.addEventListener('click', e=>{
+      if(e.target.closest('[data-add]')){ draft.push(cleanQuest({title:'', goal:10})); paint(); setDirty(true); list.querySelector('.be-item:last-child input[data-f="title"]')?.focus(); return; }
+      const btn = e.target.closest('[data-act]'); if(!btn) return;
+      const row = btn.closest('.be-item'); const i = Number(row.dataset.i);
+      if(btn.dataset.act === 'del'){ draft.splice(i,1); paint(); setDirty(true); return; }
+      const input = row.querySelector('input[data-f="current"]');
+      const next = Math.max(0, toInt(input.value,0) + (btn.dataset.act === 'plus' ? 1 : -1));
+      input.value = next; draft[i].current = next; setDirty(true);
+    });
+    save.addEventListener('click', ()=>{
+      const clean = draft.map(cleanQuest).filter(q=>q.title || q.desc);
+      if(!window.ctFirebase){ status.textContent = 'Sin conexión a la base de datos.'; return; }
+      status.textContent = 'Guardando…';
+      window.ctFirebase.saveCharData(select.value, {sideQuests:clean}).then(()=>{
+        draft = clean; paint(); setDirty(false); save.dataset.warned = '';
+        status.textContent = 'Guardado. Ya aparece en la sala del personaje.';
+        if(typeof showToast === 'function') showToast('Misiones secundarias guardadas');
+      }).catch(()=>{ status.textContent = 'No se pudo guardar. Reintenta.'; });
+    });
+    load();
+  }
+
+  if(typeof window.renderCharPanel === 'function'){
+    const prevPanel = window.renderCharPanel;
+    window.renderCharPanel = function(container, p){ const out = prevPanel.apply(this, arguments); try{ mountRoom(container, p); }catch(err){ console.error(err); } return out; };
+  }
+  if(typeof window.renderDMNotes === 'function'){
+    const prevDM = window.renderDMNotes;
+    window.renderDMNotes = function(container, back){ const out = prevDM.apply(this, arguments); try{ mountEditor(container); }catch(err){ console.error(err); } return out; };
+  }
+})();
+
+/* ============================================================
    3. HERRERÍA · estanterías
    ============================================================ */
 const RARITY = {
@@ -5021,6 +5251,141 @@ window.ctItemArt = itemArt;
 })();
 
 /* ============================================================
+   AVISOS DEL DM
+   El DM deja un mensaje a un personaje y le sale la primera vez
+   que entra en su sala. Se guarda en mochilas/{id}.dmNotices
+   ============================================================ */
+(function dmNotices(){
+  function roster(){
+    const main = (window.ctParty || []).map(p=>({id:p.id, name:(typeof guildDisplay !== 'undefined' && guildDisplay[p.id]) ? guildDisplay[p.id][0] : p.name}));
+    const others = (typeof gremioB !== 'undefined' ? gremioB : []).map(m=>({id:guildCardId(m), name:m.name}));
+    return main.concat(others);
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function list(data){ return Array.isArray(data && data.dmNotices) ? data.dmNotices.filter(n=>n && n.text) : []; }
+  function fmt(ts){ try{ return new Date(ts).toLocaleString('es-ES', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }catch(e){ return ''; } }
+  function isDM(){ return sessionStorage.getItem(typeof DM_AUTH_KEY !== 'undefined' ? DM_AUTH_KEY : 'ctt_dm_auth') === '1'; }
+
+  /* --- Lo que ve el jugador al entrar en su sala --- */
+  function showNotices(p, notices, preview){
+    document.getElementById('dmNoticeBackdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'dm-notice-backdrop';
+    backdrop.id = 'dmNoticeBackdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML = `<div class="dm-notice-letter" style="--room-color:${esc(p.color || '#8b1e12')};">
+      <div class="dm-notice-eyebrow">${notices.length > 1 ? `${notices.length} mensajes del Dungeon Master` : 'Mensaje del Dungeon Master'}</div>
+      <h3>Para ${esc(p.name)}</h3>
+      ${notices.map(n=>`<div class="dm-notice-item">
+        ${n.title ? `<h4>${esc(n.title)}</h4>` : ''}
+        <p>${esc(n.text)}</p>
+        <div class="dm-notice-date">${fmt(n.sentAt)}</div>
+      </div>`).join('')}
+      ${preview ? '<div class="dm-notice-preview">Vista previa del DM: al entrar tú no se marca como leído.</div>' : ''}
+      <button type="button" class="dm-notice-close">Entendido</button>
+    </div>`;
+    document.body.appendChild(backdrop);
+    requestAnimationFrame(()=>backdrop.classList.add('active'));
+    const close = ()=>{ backdrop.classList.remove('active'); setTimeout(()=>backdrop.remove(), 250); document.removeEventListener('keydown', onKey); };
+    const onKey = e=>{ if(e.key === 'Escape') close(); };
+    backdrop.querySelector('.dm-notice-close').addEventListener('click', close);
+    backdrop.addEventListener('click', e=>{ if(e.target === backdrop) close(); });
+    document.addEventListener('keydown', onKey);
+    backdrop.querySelector('.dm-notice-close').focus();
+  }
+  function checkRoom(p){
+    if(!p || !window.ctFirebase) return;
+    window.ctFirebase.loadChar(p.id).then(data=>{
+      const all = list(data);
+      const pending = all.filter(n=>!n.seenAt);
+      if(!pending.length) return;
+      const preview = isDM();
+      showNotices(p, pending, preview);
+      if(preview) return;
+      const now = Date.now();
+      const updated = all.map(n=>n.seenAt ? n : {...n, seenAt:now});
+      window.ctFirebase.saveCharData(p.id, {dmNotices:updated}).catch(err=>console.error('No se pudo marcar el aviso como leído', err));
+    }).catch(err=>console.error('No se pudieron cargar los avisos del DM', err));
+  }
+
+  /* --- Panel del DM --- */
+  function mountEditor(container){
+    if(!container || container.querySelector('#dmNoticeEditor')) return;
+    const people = roster();
+    const box = document.createElement('div');
+    box.className = 'dm-notes-box dm-dashboard board-editor';
+    box.id = 'dmNoticeEditor';
+    box.innerHTML = `<h3>Enviar aviso a un personaje</h3>
+      <div class="dm-warn">Le saldrá en pantalla la primera vez que entre en su sala. Después queda marcado como leído.</div>
+      <div class="be-item">
+        <label class="be-field"><span>Personaje</span><select id="dnChar">${people.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+        <label class="be-field"><span>Título (opcional)</span><input id="dnTitle" maxlength="80" placeholder="Una carta sin remitente…"></label>
+        <label class="be-field"><span>Mensaje</span><textarea id="dnText" rows="4" maxlength="3000" placeholder="Lo que quieres que lea al abrir su sala."></textarea></label>
+      </div>
+      <div class="be-footer"><span class="be-status" id="dnStatus"></span><button type="button" class="be-save" id="dnSend">Enviar aviso</button></div>
+      <div class="dn-history-title">Avisos enviados a este personaje</div>
+      <div id="dnHistory"></div>`;
+    container.appendChild(box);
+    const select = box.querySelector('#dnChar');
+    const title = box.querySelector('#dnTitle');
+    const text = box.querySelector('#dnText');
+    const status = box.querySelector('#dnStatus');
+    const send = box.querySelector('#dnSend');
+    const history = box.querySelector('#dnHistory');
+    let current = [], ticket = 0;
+    function paint(){
+      history.innerHTML = current.length ? current.slice().reverse().map(n=>`<div class="dn-row" data-id="${esc(n.id)}">
+        <div class="dn-row-main">${n.title ? `<b>${esc(n.title)}</b> · ` : ''}${esc(n.text.length > 140 ? n.text.slice(0,140) + '…' : n.text)}</div>
+        <div class="dn-row-meta"><span class="dn-state ${n.seenAt ? 'seen' : 'pending'}">${n.seenAt ? `Leído ${fmt(n.seenAt)}` : 'Pendiente'}</span> · enviado ${fmt(n.sentAt)}
+          <button type="button" data-del="${esc(n.id)}">Borrar</button></div>
+      </div>`).join('') : '<p class="be-empty">Todavía no le has enviado nada.</p>';
+    }
+    function load(){
+      const t = ++ticket; history.innerHTML = '<p class="be-empty">Cargando…</p>';
+      if(!window.ctFirebase){ history.innerHTML = '<p class="be-empty">Sin conexión a la base de datos.</p>'; return; }
+      window.ctFirebase.loadChar(select.value).then(data=>{ if(t !== ticket) return; current = list(data); paint(); })
+        .catch(()=>{ if(t === ticket) history.innerHTML = '<p class="be-empty">No se pudo cargar.</p>'; });
+    }
+    function persist(next, okMsg){
+      const id = select.value;
+      status.textContent = 'Guardando…'; send.disabled = true;
+      return window.ctFirebase.loadChar(id).then(data=>{
+        const merged = next(list(data));
+        return window.ctFirebase.saveCharData(id, {dmNotices:merged}).then(()=>{ if(select.value === id){ current = merged; paint(); } status.textContent = okMsg; });
+      }).catch(()=>{ status.textContent = 'No se pudo guardar. Reintenta.'; }).finally(()=>{ send.disabled = false; });
+    }
+    select.addEventListener('change', ()=>{ status.textContent = ''; load(); });
+    send.addEventListener('click', ()=>{
+      const body = text.value.trim();
+      if(!body){ status.textContent = 'Escribe el mensaje antes de enviarlo.'; text.focus(); return; }
+      if(!window.ctFirebase){ status.textContent = 'Sin conexión a la base de datos.'; return; }
+      const notice = {id:uid(), title:title.value.trim(), text:body, sentAt:Date.now(), seenAt:null};
+      const name = select.options[select.selectedIndex].text;
+      persist(all=>all.concat(notice), `Enviado. ${name} lo verá al entrar en su sala.`).then(()=>{
+        if(status.textContent.startsWith('Enviado')){ title.value = ''; text.value = ''; if(typeof showToast === 'function') showToast('Aviso enviado'); }
+      });
+    });
+    history.addEventListener('click', e=>{
+      const btn = e.target.closest('[data-del]'); if(!btn) return;
+      if(btn.dataset.confirm !== '1'){ btn.dataset.confirm = '1'; btn.textContent = '¿Seguro?'; return; }
+      const id = btn.dataset.del;
+      persist(all=>all.filter(n=>n.id !== id), 'Aviso borrado.');
+    });
+    load();
+  }
+
+  if(typeof window.renderCharPanel === 'function'){
+    const prevPanel = window.renderCharPanel;
+    window.renderCharPanel = function(container, p){ const out = prevPanel.apply(this, arguments); try{ checkRoom(p); }catch(err){ console.error(err); } return out; };
+  }
+  if(typeof window.renderDMNotes === 'function'){
+    const prevDM = window.renderDMNotes;
+    window.renderDMNotes = function(container, back){ const out = prevDM.apply(this, arguments); try{ mountEditor(container); }catch(err){ console.error(err); } return out; };
+  }
+})();
+
+/* ============================================================
    6. HERRERÍA · mercado de armas de los aventureros
    ============================================================ */
 (function market(){
@@ -5124,12 +5489,26 @@ window.ctItemArt = itemArt;
     pgText: (document.querySelector('#view-portal .progress-top .pg-count') || {}).textContent || '',
     percent: parseFloat(((document.querySelector('#view-portal .bar-fill') || {}).style || {}).width) || 0,
     note: (document.querySelector('#view-portal .progress-note') || {}).textContent || '',
-    changelog: typeof changelog !== 'undefined' ? changelog.map(c=>({ date:c.date, text:c.text })) : []
+    changelog: typeof changelog !== 'undefined' ? changelog.map(c=>({ date:c.date, iso:c.iso || changelogIso(c.date), text:c.text })) : []
   };
   window.renderChangelog = function(){
     const el = document.getElementById('changelogPanel'); if(!el) return;
-    el.innerHTML = portalState.changelog.map(c=>`<div class="changelog-item"><div class="changelog-date">${esc(c.date)}</div><div class="changelog-text">${esc(c.text)}</div></div>`).join('');
+    const recent = changelogRecent(portalState.changelog);
+    el.innerHTML = recent.length
+      ? recent.map(c=>`<div class="changelog-item"><div class="changelog-date">${esc(c.date)}</div><div class="changelog-text">${esc(c.text)}</div></div>`).join('')
+      : `<div class="changelog-item"><div class="changelog-text">Sin novedades en el último mes.</div></div>`;
   };
+  /* Las novedades guardadas en Firestore mandan. Las del código más nuevas que la última guardada
+     (y que aún no están allí) se añaden arriba, para que no se pierdan hasta que el DM guarde. */
+  function mergeChangelog(remote){
+    const list = remote.map(c=>({ date:c.date || '', iso:c.iso || changelogIso(c.date), text:c.text || '' }));
+    const newest = list.reduce((m,c)=> c.iso && c.iso > m ? c.iso : m, '');
+    const texts = new Set(list.map(c=>c.text.trim()));
+    const fresh = (typeof changelog !== 'undefined' ? changelog : [])
+      .filter(c=>c.iso && c.iso > newest && !texts.has(c.text.trim()))
+      .map(c=>({ date:c.date, iso:c.iso, text:c.text }));
+    return fresh.concat(list);
+  }
   function applyPortal(){
     const q = sel => document.querySelector('#view-portal ' + sel);
     if(q('.progress-top .lvl')) q('.progress-top .lvl').textContent = portalState.level;
@@ -5276,7 +5655,7 @@ window.ctItemArt = itemArt;
   /* ---------- Escuchar Firebase ---------- */
   function listen(){
     const f = window.ctFirebase; if(!f || !f.watchDoc) return;
-    f.watchDoc('portal','datos', d=>{ if(!d) return; ['level','pgText','note'].forEach(k=>{ if(typeof d[k] === 'string') portalState[k] = d[k]; }); if(typeof d.percent === 'number') portalState.percent = d.percent; if(Array.isArray(d.changelog)) portalState.changelog = d.changelog; applyPortal(); });
+    f.watchDoc('portal','datos', d=>{ if(!d) return; ['level','pgText','note'].forEach(k=>{ if(typeof d[k] === 'string') portalState[k] = d[k]; }); if(typeof d.percent === 'number') portalState.percent = d.percent; if(Array.isArray(d.changelog)) portalState.changelog = mergeChangelog(d.changelog); applyPortal(); });
     f.watchCollection('personajes', all=>{ if(!all) return; Object.entries(all).forEach(([id, data])=>{ const r = roster.find(x=>x.id === id); if(r) applyCharacter(r, data); }); refreshCharacters(); });
     f.watchDoc('tributo','datos', d=>{ if(!d || !Array.isArray(d.fallen)) return; fallen = d.fallen.map(x=>Object.assign({ id:uid(), lines:[] }, x)); refreshTribute(); });
     f.watchDoc('tienda','catalogo', d=>{ if(d) applyCatalog(d); });
@@ -5405,15 +5784,15 @@ window.ctItemArt = itemArt;
           ${field({ key:'note', label:'Nota bajo la barra', wide:true }, d.note)}
         </div>
       </div>
-      <div class="ad-card"><h4>Qué ha cambiado</h4><p class="be-hint">El primero de la lista sale arriba del todo.</p><div id="adChangelog"></div></div>
+      <div class="ad-card"><h4>Qué ha cambiado</h4><p class="be-hint">El primero de la lista sale arriba del todo. En el portal solo se ven las del último mes.</p><div id="adChangelog"></div></div>
       ${saveBar('adPortal')}`;
     bindFields(root.querySelector('.ad-grid'), d, ()=> markDirty(root,'adPortal'));
     const range = root.querySelector('input[type=range]');
     range.addEventListener('input', ()=>{ d.percent = Number(range.value); root.querySelector('#adPct').textContent = range.value + '%'; markDirty(root,'adPortal'); });
-    listEditor(root.querySelector('#adChangelog'), { items:d.changelog, addLabel:'+ Añadir novedad', title:c=>`${c.date} · ${c.text}`.slice(0,90), onDirty:()=>markDirty(root,'adPortal'), newItem:()=>({ date:new Date().toLocaleDateString('es-ES',{ day:'numeric', month:'short' }).replace('.',''), text:'' }),
+    listEditor(root.querySelector('#adChangelog'), { items:d.changelog, addLabel:'+ Añadir novedad', title:c=>`${c.date} · ${c.text}`.slice(0,90), onDirty:()=>markDirty(root,'adPortal'), newItem:()=>({ date:new Date().toLocaleDateString('es-ES',{ day:'numeric', month:'short' }).replace('.',''), iso:changelogIso(new Date().toLocaleDateString('es-ES',{ day:'numeric', month:'short' })), text:'' }),
       fields:[{ key:'date', label:'Fecha', max:20 }, { key:'text', label:'Texto', type:'textarea', rows:2, wide:true, max:400 }], refreshOn:['text'] });
     root.querySelector('#adPortalSave').addEventListener('click', ()=> doSave(root,'adPortal', async f=>{
-      const data = { level:d.level, pgText:d.pgText, percent:Number(d.percent) || 0, note:d.note, changelog:d.changelog.filter(c=>c.text.trim()).map(c=>({ date:c.date.trim(), text:c.text.trim() })) };
+      const data = { level:d.level, pgText:d.pgText, percent:Number(d.percent) || 0, note:d.note, changelog:d.changelog.filter(c=>c.text.trim()).map(c=>({ date:c.date.trim(), iso:changelogIso(c.date.trim(), c.iso), text:c.text.trim() })) };
       await f.saveDoc('portal','datos', data);
       Object.assign(portalState, clone(data)); applyPortal();
     }));
