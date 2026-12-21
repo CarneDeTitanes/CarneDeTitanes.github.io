@@ -1386,6 +1386,24 @@ body.rework-lock{overflow:hidden;}
 .be-status{font-family:'Inter', sans-serif; font-size:0.75rem; color:var(--text-dim);}
 .be-save{background:var(--gold); border:none; border-radius:5px; color:#0B121C; padding:0.65rem 1.2rem; font-family:'Inter', sans-serif; font-weight:600; font-size:0.82rem; cursor:pointer;}
 .be-save.pending{box-shadow:0 0 0 3px rgba(232,197,99,0.35);}
+.side-quests-box .side-quest{margin-top:1rem; padding-top:0.9rem; border-top:1px solid var(--panel-line);}
+.side-quests-box .side-quest:first-of-type{border-top:none; padding-top:0;}
+.side-quests-box .side-quest h4{font-family:'Cinzel'; font-size:0.95rem; color:var(--text);}
+.side-quests-box .recruit-reward{font-family:'Spectral'; font-style:italic; font-size:0.82rem; color:var(--gold-bright); margin-top:0.45rem;}
+.side-quest-milestones{list-style:none; margin:0.7rem 0 0; padding:0; display:grid; gap:0.3rem;}
+.side-quest-milestones li{display:flex; gap:0.6rem; align-items:baseline; font-family:'Spectral'; font-size:0.85rem; color:var(--text-dim); opacity:0.75;}
+.side-quest-milestones li b{min-width:1.8rem; font-family:'Inter'; font-size:0.72rem; color:var(--text-dim);}
+.side-quest-milestones li.reached{opacity:1; color:var(--text);}
+.side-quest-milestones li.reached b{color:var(--gold-bright);}
+.side-quest-milestones li.reached span::after{content:' ✓'; color:var(--gold-bright);}
+.sq-picker{margin-bottom:1rem;}
+.sq-picker select{width:auto; min-width:220px; background:var(--panel); border:1px solid var(--panel-line); border-radius:5px; color:var(--text); padding:0.5rem 0.6rem; font-family:'Inter', sans-serif; font-size:0.85rem;}
+.sq-counter{display:grid; grid-template-columns:1fr auto auto; gap:0.6rem; align-items:end;}
+.sq-num input{width:4.5rem !important; text-align:center;}
+.sq-stepper{display:flex; gap:0.25rem; align-items:center;}
+.sq-stepper button{background:transparent; border:1px solid var(--panel-line); border-radius:4px; color:var(--gold-bright); width:2rem; height:2.1rem; cursor:pointer; font-size:1rem;}
+.sq-stepper button:hover{border-color:var(--gold);}
+@media (max-width:600px){ .sq-counter{grid-template-columns:1fr 1fr;} .sq-counter > .be-field:first-child{grid-column:1 / -1;} }
 
 /* ---------------- HERRERÍA · objetos de vex y efectos mágicos ---------------- */
 .shelf-mini svg, .shelf-item-art svg, .listing-art svg, .consign-preview-art svg{overflow:visible;}
@@ -4436,6 +4454,168 @@ function raggedPolygon(seed, opts){
   if(typeof renderDMNotes === 'function'){
     const origDM = renderDMNotes;
     window.renderDMNotes = function(container, back){ const out = origDM.apply(this, arguments); try{ mountEditor(container); }catch(err){ console.error(err); } return out; };
+  }
+})();
+
+/* ============================================================
+   MISIONES SECUNDARIAS DE PERSONAJE
+   Objetivo continuo con contador e hitos. Lo edita el DM y el
+   jugador lo ve en su sala. Se guarda en mochilas/{id}.sideQuests
+   ============================================================ */
+(function sideQuests(){
+  function roster(){
+    const main = (window.ctParty || []).map(p=>({id:p.id, name:(typeof guildDisplay !== 'undefined' && guildDisplay[p.id]) ? guildDisplay[p.id][0] : p.name}));
+    const others = (typeof gremioB !== 'undefined' ? gremioB : []).map(m=>({id:guildCardId(m), name:m.name}));
+    return main.concat(others);
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function toInt(v, d){ const n = parseInt(v,10); return Number.isFinite(n) ? n : d; }
+  function cleanQuest(q){
+    const goal = Math.max(1, toInt(q.goal, 10));
+    return {
+      id: q.id || uid(),
+      title: String(q.title || '').trim(),
+      desc: String(q.desc || '').trim(),
+      label: String(q.label || '').trim(),
+      current: Math.max(0, Math.min(goal, toInt(q.current, 0))),
+      goal,
+      milestones: String(q.milestones || '').trim()
+    };
+  }
+  function parseMilestones(text){
+    return String(text || '').split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{
+      const m = line.match(/^(\d+)\s*[:\-–·.)]\s*(.+)$/);
+      return m ? {at:parseInt(m[1],10), text:m[2]} : {at:null, text:line};
+    });
+  }
+
+  /* --- Vista del jugador, dentro de su sala --- */
+  function questCard(q){
+    const pct = Math.round((q.current / q.goal) * 100);
+    const milestones = parseMilestones(q.milestones);
+    const next = milestones.find(m=>m.at !== null && m.at > q.current);
+    return `<div class="side-quest">
+      <h4>${esc(q.title || 'Misión secundaria')}</h4>
+      ${q.desc ? `<div class="m-desc">${esc(q.desc).replace(/\n/g,'<br>')}</div>` : ''}
+      <div class="recruit-progress">
+        <div class="recruit-progress-top"><span>${esc(q.label || 'Progreso')}</span><span><b>${q.current}</b> / ${q.goal}</span></div>
+        <div class="recruit-progress-track"><div class="recruit-progress-fill" style="width:${pct}%"></div></div>
+        ${next ? `<div class="recruit-reward">Siguiente hito (${next.at}): ${esc(next.text)}</div>` : ''}
+      </div>
+      ${milestones.length ? `<ul class="side-quest-milestones">${milestones.map(m=>`<li class="${m.at !== null && q.current >= m.at ? 'reached' : ''}">${m.at !== null ? `<b>${m.at}</b>` : ''}<span>${esc(m.text)}</span></li>`).join('')}</ul>` : ''}
+    </div>`;
+  }
+  function mountRoom(container, p){
+    if(!container || !p || !window.ctFirebase) return;
+    const grid = container.querySelector('.mi-room-grid');
+    if(!grid) return;
+    window.ctFirebase.loadChar(p.id).then(data=>{
+      const quests = (Array.isArray(data.sideQuests) ? data.sideQuests : []).map(cleanQuest);
+      if(!quests.length || !document.body.contains(grid) || grid.querySelector('#miSideQuests')) return;
+      const box = document.createElement('div');
+      box.className = 'mi-room-box full mission-tier side-quests-box';
+      box.id = 'miSideQuests';
+      box.style.setProperty('--tier-color', 'var(--room-color)');
+      box.innerHTML = `<h3>${quests.length > 1 ? 'Misiones secundarias' : 'Misión secundaria'}</h3>
+        <div class="tier-sub">Objetivo personal · lo actualiza el DM</div>
+        ${quests.map(questCard).join('')}`;
+      const imageBox = grid.querySelector('.mi-image-box');
+      grid.insertBefore(box, imageBox || null);
+    }).catch(err=>console.error('No se pudieron cargar las misiones secundarias', err));
+  }
+
+  /* --- Editor en la zona del DM --- */
+  function questRow(q, i){
+    return `<div class="be-item" data-i="${i}">
+      <div class="be-item-head">
+        <input data-f="title" value="${esc(q.title)}" placeholder="Nombre de la misión secundaria" maxlength="80" aria-label="Título">
+        <div class="be-actions"><button type="button" data-act="del" class="danger">Borrar</button></div>
+      </div>
+      <label class="be-field"><span>Descripción que verá el jugador</span><textarea data-f="desc" rows="3" maxlength="2000">${esc(q.desc)}</textarea></label>
+      <div class="sq-counter">
+        <label class="be-field"><span>Nombre del contador</span><input data-f="label" value="${esc(q.label)}" placeholder="Seguidores, Ecos robados…" maxlength="40"></label>
+        <label class="be-field sq-num"><span>Actual</span><span class="sq-stepper"><button type="button" data-act="minus">−</button><input data-f="current" type="number" min="0" value="${q.current}"><button type="button" data-act="plus">+</button></span></label>
+        <label class="be-field sq-num"><span>Objetivo</span><input data-f="goal" type="number" min="1" value="${q.goal}"></label>
+      </div>
+      <label class="be-field"><span>Hitos, uno por línea con el formato «número: recompensa»</span><textarea data-f="milestones" rows="3" maxlength="2000" placeholder="3: Bautizo de sangre&#10;6: Capa del Primer Fiel (objeto maravilloso, infrecuente)">${esc(q.milestones)}</textarea></label>
+    </div>`;
+  }
+  function mountEditor(container){
+    if(!container || container.querySelector('#sideQuestEditor')) return;
+    const people = roster();
+    const box = document.createElement('div');
+    box.className = 'dm-notes-box dm-dashboard board-editor';
+    box.id = 'sideQuestEditor';
+    box.innerHTML = `<h3>Misiones secundarias de personaje</h3>
+      <div class="dm-warn">El jugador las ve en su sala, con el contador y los hitos. Solo se cambian desde aquí.</div>
+      <label class="be-field sq-picker"><span>Personaje</span><select id="sqChar">${people.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+      <div id="sqList"></div>
+      <div class="be-footer"><span class="be-status" id="sqStatus"></span><button type="button" class="be-save" id="sqSave">Guardar cambios</button></div>`;
+    container.appendChild(box);
+    const select = box.querySelector('#sqChar');
+    const list = box.querySelector('#sqList');
+    const status = box.querySelector('#sqStatus');
+    const save = box.querySelector('#sqSave');
+    let draft = [], dirty = false, loading = 0;
+    function setDirty(v){ dirty = v; save.classList.toggle('pending', v); if(v) status.textContent = 'Hay cambios sin guardar.'; }
+    function paint(){
+      list.innerHTML = `<button type="button" class="be-add" data-add>+ Añadir misión secundaria</button>` +
+        (draft.length ? draft.map(questRow).join('') : '<p class="be-empty">Este personaje no tiene misiones secundarias.</p>');
+      list.querySelectorAll('textarea').forEach(t=>{ if(typeof autoGrowTextarea === 'function') autoGrowTextarea(t); });
+    }
+    function load(){
+      const id = select.value; const ticket = ++loading;
+      list.innerHTML = '<p class="be-empty">Cargando…</p>'; status.textContent = ''; setDirty(false);
+      if(!window.ctFirebase){ list.innerHTML = '<p class="be-empty">Sin conexión a la base de datos.</p>'; return; }
+      window.ctFirebase.loadChar(id).then(data=>{
+        if(ticket !== loading) return;
+        draft = (Array.isArray(data.sideQuests) ? data.sideQuests : []).map(cleanQuest);
+        paint();
+      }).catch(()=>{ if(ticket === loading) list.innerHTML = '<p class="be-empty">No se pudo cargar.</p>'; });
+    }
+    let lastChar = select.value;
+    select.addEventListener('change', ()=>{
+      if(dirty && !confirmLeave()){ select.value = lastChar; return; }
+      lastChar = select.value; load();
+    });
+    function confirmLeave(){
+      status.textContent = 'Guarda o vuelve a elegir el personaje para descartar los cambios.';
+      if(save.dataset.warned === lastChar){ save.dataset.warned = ''; return true; }
+      save.dataset.warned = lastChar; return false;
+    }
+    list.addEventListener('input', e=>{
+      const row = e.target.closest('.be-item'); if(!row || !e.target.dataset.f) return;
+      draft[Number(row.dataset.i)][e.target.dataset.f] = e.target.value; setDirty(true);
+    });
+    list.addEventListener('click', e=>{
+      if(e.target.closest('[data-add]')){ draft.push(cleanQuest({title:'', goal:10})); paint(); setDirty(true); list.querySelector('.be-item:last-child input[data-f="title"]')?.focus(); return; }
+      const btn = e.target.closest('[data-act]'); if(!btn) return;
+      const row = btn.closest('.be-item'); const i = Number(row.dataset.i);
+      if(btn.dataset.act === 'del'){ draft.splice(i,1); paint(); setDirty(true); return; }
+      const input = row.querySelector('input[data-f="current"]');
+      const next = Math.max(0, toInt(input.value,0) + (btn.dataset.act === 'plus' ? 1 : -1));
+      input.value = next; draft[i].current = next; setDirty(true);
+    });
+    save.addEventListener('click', ()=>{
+      const clean = draft.map(cleanQuest).filter(q=>q.title || q.desc);
+      if(!window.ctFirebase){ status.textContent = 'Sin conexión a la base de datos.'; return; }
+      status.textContent = 'Guardando…';
+      window.ctFirebase.saveCharData(select.value, {sideQuests:clean}).then(()=>{
+        draft = clean; paint(); setDirty(false); save.dataset.warned = '';
+        status.textContent = 'Guardado. Ya aparece en la sala del personaje.';
+        if(typeof showToast === 'function') showToast('Misiones secundarias guardadas');
+      }).catch(()=>{ status.textContent = 'No se pudo guardar. Reintenta.'; });
+    });
+    load();
+  }
+
+  if(typeof window.renderCharPanel === 'function'){
+    const prevPanel = window.renderCharPanel;
+    window.renderCharPanel = function(container, p){ const out = prevPanel.apply(this, arguments); try{ mountRoom(container, p); }catch(err){ console.error(err); } return out; };
+  }
+  if(typeof window.renderDMNotes === 'function'){
+    const prevDM = window.renderDMNotes;
+    window.renderDMNotes = function(container, back){ const out = prevDM.apply(this, arguments); try{ mountEditor(container); }catch(err){ console.error(err); } return out; };
   }
 })();
 
