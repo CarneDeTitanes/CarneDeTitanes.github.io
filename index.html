@@ -188,6 +188,28 @@ section.block{padding:3.2rem 1.5rem; max-width:1080px; margin:0 auto;}
 .recruit-progress-top input[type=number]:focus{outline:none; border-color:var(--room-color,var(--gold));}
 .recruit-progress-track{height:8px; margin-top:0.4rem; background:var(--bg-deep); border:1px solid var(--panel-line); border-radius:999px; overflow:hidden;}
 .recruit-progress-fill{height:100%; width:0; background:linear-gradient(90deg,var(--r-purple),var(--gold-bright)); transition:width 0.25s ease;}
+.dm-notice-backdrop{position:fixed; inset:0; z-index:9000; display:grid; place-items:center; padding:1.2rem; background:rgba(20,10,3,0.82); backdrop-filter:blur(2px); opacity:0; transition:opacity 0.25s ease;}
+.dm-notice-backdrop.active{opacity:1;}
+.dm-notice-letter{width:min(560px,100%); max-height:88vh; overflow-y:auto; padding:2.4rem 2.4rem 2rem; background:#efe0bf; color:#2a1a0c; border-top:4px solid var(--room-color); box-shadow:0 20px 60px rgba(0,0,0,0.55), inset 0 0 40px rgba(110,60,20,0.25); transform:translateY(12px) scale(0.98); transition:transform 0.3s cubic-bezier(.2,.9,.3,1.15);}
+.dm-notice-backdrop.active .dm-notice-letter{transform:none;}
+.dm-notice-eyebrow{font-family:'Inter', sans-serif; font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:#8b1e12;}
+.dm-notice-letter h3{font-family:'IM Fell English SC', 'Cinzel', serif; font-weight:400; font-size:2rem; line-height:1.1; margin:0.3rem 0 1rem; color:#2a1a0c;}
+.dm-notice-item{padding:0.9rem 0; border-top:1px dashed rgba(59,34,16,0.4);}
+.dm-notice-item h4{font-family:'Cinzel', serif; font-size:1rem; color:#2a1a0c; margin-bottom:0.35rem;}
+.dm-notice-item p{font-family:'Spectral', serif; font-size:1.05rem; line-height:1.65; white-space:pre-line; color:#2a1a0c;}
+.dm-notice-date{font-family:'IM Fell English', serif; font-style:italic; font-size:0.85rem; color:#6b4a2b; margin-top:0.4rem; text-align:right;}
+.dm-notice-preview{font-family:'Inter', sans-serif; font-size:0.72rem; color:#8b1e12; margin-top:0.6rem;}
+.dm-notice-close{display:block; margin:1.2rem auto 0; background:#2a1a0c; color:#efe0bf; border:none; border-radius:4px; padding:0.7rem 1.6rem; font-family:'Cinzel', serif; font-size:0.9rem; cursor:pointer;}
+.dm-notice-close:hover{background:#8b1e12;}
+#dmNoticeEditor select{width:auto; min-width:220px;}
+.dn-history-title{font-family:'Inter', sans-serif; font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); margin:1.2rem 0 0.5rem;}
+.dn-row{padding:0.6rem 0; border-top:1px solid var(--panel-line);}
+.dn-row-main{font-family:'Spectral', serif; font-size:0.9rem; color:var(--text);}
+.dn-row-meta{display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; font-family:'Inter', sans-serif; font-size:0.7rem; color:var(--text-dim); margin-top:0.25rem;}
+.dn-row-meta button{margin-left:auto; background:transparent; border:1px solid var(--panel-line); border-radius:4px; color:var(--text-dim); padding:0.25rem 0.5rem; font-size:0.7rem; cursor:pointer;}
+.dn-row-meta button:hover{border-color:var(--r-red); color:#e0746a;}
+.dn-state.pending{color:var(--gold-bright); font-weight:600;}
+.dn-state.seen{color:var(--text-dim);}
 .recruit-reward{font-family:'Inter'; font-size:0.72rem; color:var(--gold-bright); margin-top:0.65rem;}
 .karma-panel{margin-top:1.1rem; padding:1rem 0.8rem 0.8rem; background:rgba(6,10,17,0.32); border:1px solid var(--panel-line); border-radius:6px;}
 .karma-panel .karma-label{display:flex; justify-content:space-between; align-items:baseline; font-family:'Inter'; font-size:0.72rem; color:var(--text-dim);}
@@ -5207,6 +5229,141 @@ window.ctItemArt = itemArt;
       }
     }
     busy = false;
+  }
+})();
+
+/* ============================================================
+   AVISOS DEL DM
+   El DM deja un mensaje a un personaje y le sale la primera vez
+   que entra en su sala. Se guarda en mochilas/{id}.dmNotices
+   ============================================================ */
+(function dmNotices(){
+  function roster(){
+    const main = (window.ctParty || []).map(p=>({id:p.id, name:(typeof guildDisplay !== 'undefined' && guildDisplay[p.id]) ? guildDisplay[p.id][0] : p.name}));
+    const others = (typeof gremioB !== 'undefined' ? gremioB : []).map(m=>({id:guildCardId(m), name:m.name}));
+    return main.concat(others);
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function list(data){ return Array.isArray(data && data.dmNotices) ? data.dmNotices.filter(n=>n && n.text) : []; }
+  function fmt(ts){ try{ return new Date(ts).toLocaleString('es-ES', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }catch(e){ return ''; } }
+  function isDM(){ return sessionStorage.getItem(typeof DM_AUTH_KEY !== 'undefined' ? DM_AUTH_KEY : 'ctt_dm_auth') === '1'; }
+
+  /* --- Lo que ve el jugador al entrar en su sala --- */
+  function showNotices(p, notices, preview){
+    document.getElementById('dmNoticeBackdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'dm-notice-backdrop';
+    backdrop.id = 'dmNoticeBackdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML = `<div class="dm-notice-letter" style="--room-color:${esc(p.color || '#8b1e12')};">
+      <div class="dm-notice-eyebrow">${notices.length > 1 ? `${notices.length} mensajes del Dungeon Master` : 'Mensaje del Dungeon Master'}</div>
+      <h3>Para ${esc(p.name)}</h3>
+      ${notices.map(n=>`<div class="dm-notice-item">
+        ${n.title ? `<h4>${esc(n.title)}</h4>` : ''}
+        <p>${esc(n.text)}</p>
+        <div class="dm-notice-date">${fmt(n.sentAt)}</div>
+      </div>`).join('')}
+      ${preview ? '<div class="dm-notice-preview">Vista previa del DM: al entrar tú no se marca como leído.</div>' : ''}
+      <button type="button" class="dm-notice-close">Entendido</button>
+    </div>`;
+    document.body.appendChild(backdrop);
+    requestAnimationFrame(()=>backdrop.classList.add('active'));
+    const close = ()=>{ backdrop.classList.remove('active'); setTimeout(()=>backdrop.remove(), 250); document.removeEventListener('keydown', onKey); };
+    const onKey = e=>{ if(e.key === 'Escape') close(); };
+    backdrop.querySelector('.dm-notice-close').addEventListener('click', close);
+    backdrop.addEventListener('click', e=>{ if(e.target === backdrop) close(); });
+    document.addEventListener('keydown', onKey);
+    backdrop.querySelector('.dm-notice-close').focus();
+  }
+  function checkRoom(p){
+    if(!p || !window.ctFirebase) return;
+    window.ctFirebase.loadChar(p.id).then(data=>{
+      const all = list(data);
+      const pending = all.filter(n=>!n.seenAt);
+      if(!pending.length) return;
+      const preview = isDM();
+      showNotices(p, pending, preview);
+      if(preview) return;
+      const now = Date.now();
+      const updated = all.map(n=>n.seenAt ? n : {...n, seenAt:now});
+      window.ctFirebase.saveCharData(p.id, {dmNotices:updated}).catch(err=>console.error('No se pudo marcar el aviso como leído', err));
+    }).catch(err=>console.error('No se pudieron cargar los avisos del DM', err));
+  }
+
+  /* --- Panel del DM --- */
+  function mountEditor(container){
+    if(!container || container.querySelector('#dmNoticeEditor')) return;
+    const people = roster();
+    const box = document.createElement('div');
+    box.className = 'dm-notes-box dm-dashboard board-editor';
+    box.id = 'dmNoticeEditor';
+    box.innerHTML = `<h3>Enviar aviso a un personaje</h3>
+      <div class="dm-warn">Le saldrá en pantalla la primera vez que entre en su sala. Después queda marcado como leído.</div>
+      <div class="be-item">
+        <label class="be-field"><span>Personaje</span><select id="dnChar">${people.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+        <label class="be-field"><span>Título (opcional)</span><input id="dnTitle" maxlength="80" placeholder="Una carta sin remitente…"></label>
+        <label class="be-field"><span>Mensaje</span><textarea id="dnText" rows="4" maxlength="3000" placeholder="Lo que quieres que lea al abrir su sala."></textarea></label>
+      </div>
+      <div class="be-footer"><span class="be-status" id="dnStatus"></span><button type="button" class="be-save" id="dnSend">Enviar aviso</button></div>
+      <div class="dn-history-title">Avisos enviados a este personaje</div>
+      <div id="dnHistory"></div>`;
+    container.appendChild(box);
+    const select = box.querySelector('#dnChar');
+    const title = box.querySelector('#dnTitle');
+    const text = box.querySelector('#dnText');
+    const status = box.querySelector('#dnStatus');
+    const send = box.querySelector('#dnSend');
+    const history = box.querySelector('#dnHistory');
+    let current = [], ticket = 0;
+    function paint(){
+      history.innerHTML = current.length ? current.slice().reverse().map(n=>`<div class="dn-row" data-id="${esc(n.id)}">
+        <div class="dn-row-main">${n.title ? `<b>${esc(n.title)}</b> · ` : ''}${esc(n.text.length > 140 ? n.text.slice(0,140) + '…' : n.text)}</div>
+        <div class="dn-row-meta"><span class="dn-state ${n.seenAt ? 'seen' : 'pending'}">${n.seenAt ? `Leído ${fmt(n.seenAt)}` : 'Pendiente'}</span> · enviado ${fmt(n.sentAt)}
+          <button type="button" data-del="${esc(n.id)}">Borrar</button></div>
+      </div>`).join('') : '<p class="be-empty">Todavía no le has enviado nada.</p>';
+    }
+    function load(){
+      const t = ++ticket; history.innerHTML = '<p class="be-empty">Cargando…</p>';
+      if(!window.ctFirebase){ history.innerHTML = '<p class="be-empty">Sin conexión a la base de datos.</p>'; return; }
+      window.ctFirebase.loadChar(select.value).then(data=>{ if(t !== ticket) return; current = list(data); paint(); })
+        .catch(()=>{ if(t === ticket) history.innerHTML = '<p class="be-empty">No se pudo cargar.</p>'; });
+    }
+    function persist(next, okMsg){
+      const id = select.value;
+      status.textContent = 'Guardando…'; send.disabled = true;
+      return window.ctFirebase.loadChar(id).then(data=>{
+        const merged = next(list(data));
+        return window.ctFirebase.saveCharData(id, {dmNotices:merged}).then(()=>{ if(select.value === id){ current = merged; paint(); } status.textContent = okMsg; });
+      }).catch(()=>{ status.textContent = 'No se pudo guardar. Reintenta.'; }).finally(()=>{ send.disabled = false; });
+    }
+    select.addEventListener('change', ()=>{ status.textContent = ''; load(); });
+    send.addEventListener('click', ()=>{
+      const body = text.value.trim();
+      if(!body){ status.textContent = 'Escribe el mensaje antes de enviarlo.'; text.focus(); return; }
+      if(!window.ctFirebase){ status.textContent = 'Sin conexión a la base de datos.'; return; }
+      const notice = {id:uid(), title:title.value.trim(), text:body, sentAt:Date.now(), seenAt:null};
+      const name = select.options[select.selectedIndex].text;
+      persist(all=>all.concat(notice), `Enviado. ${name} lo verá al entrar en su sala.`).then(()=>{
+        if(status.textContent.startsWith('Enviado')){ title.value = ''; text.value = ''; if(typeof showToast === 'function') showToast('Aviso enviado'); }
+      });
+    });
+    history.addEventListener('click', e=>{
+      const btn = e.target.closest('[data-del]'); if(!btn) return;
+      if(btn.dataset.confirm !== '1'){ btn.dataset.confirm = '1'; btn.textContent = '¿Seguro?'; return; }
+      const id = btn.dataset.del;
+      persist(all=>all.filter(n=>n.id !== id), 'Aviso borrado.');
+    });
+    load();
+  }
+
+  if(typeof window.renderCharPanel === 'function'){
+    const prevPanel = window.renderCharPanel;
+    window.renderCharPanel = function(container, p){ const out = prevPanel.apply(this, arguments); try{ checkRoom(p); }catch(err){ console.error(err); } return out; };
+  }
+  if(typeof window.renderDMNotes === 'function'){
+    const prevDM = window.renderDMNotes;
+    window.renderDMNotes = function(container, back){ const out = prevDM.apply(this, arguments); try{ mountEditor(container); }catch(err){ console.error(err); } return out; };
   }
 })();
 
