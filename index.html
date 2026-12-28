@@ -1713,6 +1713,70 @@ header .crest-mark{border:2px solid #d9ad45; background:radial-gradient(circle a
   .ad-item > .ad-grid{padding:0.3rem 0.6rem 0.7rem;}
   .ad-image-row{grid-template-columns:64px 1fr;} .ad-thumb{width:64px; height:64px;}
 }
+/* ---------------- CASA DE FIERAS (misma madera y pergamino que Mi Personaje) ---------------- */
+body:has(#view-fieras.active){background:#2b1a0c;}
+#view-fieras.active{background-color:#3a2513;
+  background-image:var(--tx-grain), repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 176px, rgba(0,0,0,0.55) 176px 179px, rgba(255,220,170,0.06) 179px 181px), linear-gradient(180deg, #4a2f18, #2b1a0c);
+  background-size:600px 600px, auto, auto; background-blend-mode:multiply, normal, normal; min-height:100vh;}
+.fi-hero{text-align:center; padding:6rem 1.2rem 1rem; color:#d8c39a; background:radial-gradient(ellipse at 50% 62%, rgba(255,170,70,0.2), transparent 58%);}
+.fi-hero svg{width:min(330px,78vw); height:auto; display:block; margin:0 auto;}
+#view-fieras h1, #view-fieras h2{color:#f0d79a; font-family:'IM Fell English SC', serif; font-weight:400; text-shadow:0 2px 0 #1a0e05, 0 0 18px rgba(0,0,0,0.6); -webkit-text-stroke:0.6px currentColor; line-height:1.1; margin:0;}
+#view-fieras h1{font-size:clamp(2.4rem,6vw,3.4rem); margin-top:0.6rem;}
+.fi-hero p{font-family:'Spectral', serif; font-style:italic; font-size:1.08rem; margin:0.7rem auto 0; max-width:34rem;}
+.fi-wrap{max-width:1080px; margin:0 auto; padding:0 1.5rem 4rem;}
+#view-fieras h2{text-align:center; font-size:1.7rem; margin:2.6rem 0 0.2rem;}
+.fi-sub{text-align:center; color:#d8c39a; font-family:'Spectral', serif; font-style:italic; margin:0 0 1.3rem;}
+.fi-grid{display:flex; flex-wrap:wrap; justify-content:center; gap:1rem;}
+.fi-card, .fi-paper{color:#2a1608; background-color:#ecdcb4;
+  background-image:linear-gradient(175deg, rgba(255,255,255,0.3), transparent 40%), var(--tx-fiber), var(--tx-crumple);
+  background-size:auto, 300px 300px, 620px 620px; background-blend-mode:normal, multiply, multiply;
+  box-shadow:inset 0 0 34px rgba(120,70,20,0.35), 0 12px 22px rgba(0,0,0,0.45);}
+.fi-card{flex:0 0 calc((100% - 2rem) / 3); min-width:0; border:1px solid var(--fc); border-top:3px solid var(--fc); border-radius:8px; padding:1.4rem 0.8rem 1.1rem; text-align:center; cursor:pointer; font:inherit; transition:transform 0.2s;}
+.fi-card:hover{transform:translateY(-4px) rotate(-0.4deg);}
+.fi-card:focus-visible, .fi-btn:focus-visible, .fi-x:focus-visible{outline:3px solid #f0d79a; outline-offset:3px;}
+.fi-face{display:grid; place-items:center; width:112px; height:112px; margin:0 auto 0.8rem; border-radius:50%; background:#f3f1ea center/cover; color:#7a5a34; border:2px solid var(--fc); box-shadow:0 0 0 3px #c99a3a, 0 0 0 4.5px #5e400b, 0 4px 8px rgba(0,0,0,0.4);}
+.fi-face svg{width:54%;}
+.fi-name{display:block; font-family:'IM Fell English SC', serif; font-size:1.35rem; line-height:1.15; -webkit-text-stroke:0.4px currentColor;}
+.fi-type{display:block; font-family:'Inter', sans-serif; font-size:0.78rem; color:#5a3a1a; margin:0.35rem 0;}
+.fi-price{display:block; font-family:'IM Fell English SC', serif; font-size:1.15rem; color:#6e1a0f;}
+/* ficha */
+.fi-dialog{margin:auto; padding:0; border:0; background:none; color:#2a1608; max-width:min(860px, calc(100vw - 1.5rem)); width:100%; max-height:calc(100dvh - 1.5rem); overflow:auto; overscroll-behavior:contain;}
+.fi-dialog::backdrop, .fi-intro::backdrop{background:rgba(12,6,2,0.8);}
+.fi-sheet{position:relative; display:grid; grid-template-columns:minmax(0,0.85fr) minmax(0,1fr); gap:1.4rem; border:2px solid var(--fc); border-radius:6px; padding:1.6rem;}
+.fi-art{align-self:start; aspect-ratio:1/0.9; background:center/contain no-repeat; mix-blend-mode:multiply; display:grid; place-items:center; color:#8a6a40; -webkit-mask:radial-gradient(ellipse closest-side, #000 78%, transparent); mask:radial-gradient(ellipse closest-side, #000 78%, transparent);}
+.fi-art svg{width:45%;}
+.fi-sheet h3{font-family:'IM Fell English SC', serif; font-weight:400; font-size:2rem; line-height:1.1; margin:0 2.4rem 0 0; -webkit-text-stroke:0.4px currentColor;}
+.fi-sheet p{font-family:'Spectral', serif; font-size:1rem; line-height:1.5; margin:0.55rem 0;}
+.fi-sheet .fi-quote{font-style:italic; color:#5a3a1a; text-align:center;}
+.fi-stats{display:grid; grid-template-columns:1fr 1fr 1.5fr; text-align:center; margin:0.8rem 0; padding:0.5rem 0; border-block:1px solid rgba(70,40,15,0.4); font-family:'IM Fell English SC', serif;}
+.fi-stats b{display:block; font-weight:400; font-size:1.5rem; color:#6e1a0f; line-height:1.15;}
+.fi-sheet i.fi-k{color:#7a1d10;}
+.fi-credit{font-size:0.82rem !important; color:#5a3a1a; text-align:center;}
+.fi-x{position:absolute; top:0.6rem; right:0.6rem; width:44px; height:44px; border:0; background:none; color:#6e1a0f; font-size:1.5rem; cursor:pointer;}
+/* normas */
+.fi-scroll{position:relative; max-width:800px; margin:4.2rem auto 0;}
+.fi-scroll::before, .fi-scroll::after{content:''; position:relative; z-index:1; display:block; height:30px; margin:0 -16px; border-radius:15px; background:linear-gradient(180deg, #7b5227, #f0dfb4 32%, #cfb27a 58%, #5e3b18); box-shadow:0 8px 14px rgba(0,0,0,0.5), inset 14px 0 0 #4a2c12, inset -14px 0 0 #4a2c12;}
+.fi-rules{padding:2.2rem clamp(1.2rem,6vw,3.6rem) 2.4rem;}
+#view-fieras .fi-rules h2{color:#6e1a0f; text-shadow:none; margin:0; font-size:2.1rem;}
+.fi-rules > p{font-family:'Spectral', serif; font-style:italic; text-align:center; color:#5a3a1a; margin:0.4rem 0 1.2rem;}
+.fi-rules ol{margin:0; padding:0; list-style:none; counter-reset:n;}
+.fi-rules li{counter-increment:n; position:relative; padding:0.6rem 0 0.6rem 3rem; font-family:'IM Fell English', serif; font-size:1.18rem; line-height:1.42; border-bottom:1px dashed rgba(70,40,15,0.3);}
+.fi-rules li:last-child{border:0;}
+.fi-rules li::before{content:counter(n, upper-roman); position:absolute; left:0; width:2.4rem; text-align:center; font-family:'IM Fell English SC', serif; font-size:1.3rem; color:#7a1d10;}
+.fi-rules li b{color:#6e1a0f; font-weight:400; -webkit-text-stroke:0.35px currentColor;}
+/* llegada */
+.fi-intro{margin:auto; border:0; padding:1.5rem; background:none; max-width:min(640px,100vw); max-height:100dvh; text-align:center; color:#f0d79a;}
+.fi-intro::backdrop{background:radial-gradient(ellipse at 50% 42%, #4d2c10, #140a04 62%);}
+.fi-intro svg{width:min(430px,82vw); height:auto; animation:fiRoll 1.8s cubic-bezier(.2,.8,.3,1) both;}
+.fi-intro p{font-family:'IM Fell English', serif; font-size:clamp(1.6rem,5vw,2.3rem); line-height:1.25; margin:1.2rem 0 1.6rem; animation:fiFade 1.2s 1.1s both;}
+.fi-btn{min-height:46px; padding:0.6rem 1.6rem; border:0; border-radius:4px; background:linear-gradient(180deg, #8b2a1a, #5e170c); box-shadow:0 3px 0 #3a0c05; color:#f8e8c8; font-family:'IM Fell English SC', serif; font-size:1.15rem; cursor:pointer;}
+.fi-intro .fi-btn{animation:fiFade 0.8s 1.7s both;}
+.fi-eye{animation:fiBlink 5s infinite;} .fi-eye:nth-of-type(2n){animation-delay:1.7s;}
+@keyframes fiRoll{from{transform:translateX(-60vw);}}
+@keyframes fiFade{from{opacity:0;}}
+@keyframes fiBlink{0%,93%,100%{opacity:1;} 95%,97%{opacity:0;}}
+@media(max-width:760px){.fi-card{flex-basis:calc((100% - 0.8rem) / 2); padding:1.1rem 0.5rem 0.9rem;} .fi-grid{gap:0.8rem;} .fi-face{width:88px; height:88px;} .fi-name{font-size:1.1rem;} .fi-wrap{padding:0 1rem 3rem;} .fi-sheet{grid-template-columns:minmax(0,1fr); gap:0.4rem; padding:1.2rem;} .fi-art{width:min(260px,100%); margin:0 auto;} .fi-scroll::before,.fi-scroll::after{margin:0 -8px;} .fi-rules li{padding-left:2.5rem; font-size:1.1rem;}}
+@media(prefers-reduced-motion:reduce){.fi-intro *, .fi-eye{animation:none !important;} .fi-card{transition:none;}}
 </style>
 </head>
 <body>
@@ -1763,6 +1827,7 @@ header .crest-mark{border:2px solid #d9ad45; background:radial-gradient(circle a
       <button data-view="historia">Misiones</button>
       <button data-view="mi">Mi Personaje</button>
       <button data-view="forge">Herrería</button>
+      <button data-view="fieras">Casa de Fieras</button>
       <button data-view="reglas">Reglas</button>
       <button data-view="colosos">Bestiario</button>
     </div>
@@ -2080,6 +2145,53 @@ header .crest-mark{border:2px solid #d9ad45; background:radial-gradient(circle a
   </section>
 
 </div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="fi-paw" viewBox="0 0 100 100"><g fill="currentColor"><ellipse cx="22" cy="46" rx="10" ry="14" transform="rotate(-24 22 46)"/><ellipse cx="40" cy="27" rx="10" ry="15" transform="rotate(-8 40 27)"/><ellipse cx="62" cy="27" rx="10" ry="15" transform="rotate(8 62 27)"/><ellipse cx="80" cy="46" rx="10" ry="14" transform="rotate(24 80 46)"/><path d="M51 48c15 0 27 17 27 29 0 9-8 12-14 10-5-1-8-3-13-3s-8 2-13 3c-6 2-14-1-14-10 0-12 12-29 27-29z"/></g></symbol>
+  <symbol id="fi-cart" viewBox="0 0 440 270">
+    <ellipse cx="215" cy="252" rx="190" ry="10" fill="#000" opacity=".4"/>
+    <path d="M352 200 L428 222" stroke="#8a5a2e" stroke-width="9" stroke-linecap="round"/>
+    <path d="M58 84 Q205 8 352 84 L364 98 H46 Z" fill="#8b2a1a" stroke="#c99a3a" stroke-width="4"/>
+    <path d="M118 60 L108 98 H158 L163 45 Z M247 45 L252 98 H302 L292 60 Z" fill="#d9ad45"/>
+    <path d="M46 98 h318 v6 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0 q-13 17-26.500 0z" fill="#c99a3a"/>
+    <rect x="64" y="112" width="282" height="82" fill="#150b05"/>
+    <g fill="#ffd36b"><g class="fi-eye"><circle cx="98" cy="164" r="5"/><circle cx="114" cy="164" r="5"/></g><g class="fi-eye"><circle cx="184" cy="142" r="7"/><circle cx="207" cy="142" r="7"/></g><g class="fi-eye" fill="#8ff0c0"><circle cx="240" cy="176" r="3.500"/><circle cx="251" cy="176" r="3.500"/></g><g class="fi-eye"><circle cx="300" cy="152" r="5"/><circle cx="317" cy="156" r="5"/></g></g>
+    <path d="M64 112V194M90 112V194M124 112V194M150 112V194M172 112V194M220 112V194M262 112V194M286 112V194M326 112V194M346 112V194" stroke="#a9762f" stroke-width="5"/>
+    <rect x="50" y="190" width="310" height="24" rx="4" fill="#6b4220" stroke="#c99a3a" stroke-width="3"/>
+    <g fill="none" stroke="#c99a3a" stroke-width="7"><circle cx="118" cy="218" r="32"/><circle cx="294" cy="218" r="32"/></g>
+    <path d="M118 186v64M86 218h64M95 195l46 46M141 195l-46 46M294 186v64M262 218h64M271 195l46 46M317 195l-46 46" stroke="#a9762f" stroke-width="4"/>
+    <circle cx="118" cy="218" r="7" fill="#c99a3a"/><circle cx="294" cy="218" r="7" fill="#c99a3a"/>
+    <path d="M364 98h22v14" fill="none" stroke="#a9762f" stroke-width="4"/><circle cx="386" cy="130" r="34" fill="#ffb347" opacity=".22"/><rect x="376" y="112" width="20" height="30" rx="5" fill="#ffd36b" stroke="#5e400b" stroke-width="4"/>
+  </symbol></defs></svg>
+<div class="view" id="view-fieras">
+  <section class="fi-hero">
+    <svg viewBox="0 0 440 270" aria-hidden="true"><use href="#fi-cart"/></svg>
+    <h1>Casa de Fieras</h1>
+    <p>Todas buscan dueño. Alguna, además, busca la cena.</p>
+  </section>
+  <div class="fi-wrap">
+    <div id="fierasRoot"></div>
+    <section class="fi-scroll" aria-labelledby="fiRulesTitle"><div class="fi-paper fi-rules">
+      <h2 id="fiRulesTitle">Normas de la casa</h2>
+      <p>Quien compra, las acepta. Quien muerde, paga.</p>
+      <ol>
+        <li><b>Una fiera por aventurero.</b> Puedes tener más, pero las otras esperan aquí. Se cambian entre misiones.</li>
+        <li><b>Va contigo.</b> Actúa en tu turno y se mueve sin gastarte nada. No tiene reacciones ni ataques de oportunidad.</li>
+        <li><b>Mandar cuesta tu acción adicional.</b> Una orden por turno: atacar, esquivar, correr, ayudar, usar su habilidad o lanzar un truco o conjuro.</li>
+        <li><b>Un ataque por orden.</b> Ni uno más, por mucho que insista.</li>
+        <li><b>Ayudar en combate, una vez por pelea.</b> Fuera de combate, las que hagan falta.</li>
+        <li><b>Los trucos no crecen contigo.</b> El conjuro se lanza una vez por descanso largo. Si pide concentración, la pones tú.</li>
+        <li><b>Si se queda sin PG, no muere.</b> Queda fuera de combate y vuelve entera tras un descanso largo. Si el peligro es de verdad, el DM avisa antes.</li>
+        <li><b>También come.</b> Las Pequeñas y Diminutas comparten tu ración. Las Medianas y Grandes gastan la suya.</li>
+        <li><b>Las infrecuentes ocupan un hueco de objeto mágico.</b> Las comunes no ocupan nada.</li>
+        <li><b>Sin joyas ni estorbos.</b> No llevan objetos mágicos y no sirven para flanquear.</li>
+        <li><b>Si tú caes, no hay órdenes.</b> Se queda a tu lado o sale corriendo.</li>
+        <li><b>Se admiten devoluciones.</b> Te damos la mitad de lo que pagaste.</li>
+      </ol></div></section>
+  </div>
+</div>
+<dialog class="fi-dialog" id="fiDialog" aria-labelledby="fiDialogName"></dialog>
+<dialog class="fi-intro" id="fiIntro" aria-labelledby="fiIntroText"><svg viewBox="0 0 440 270" aria-hidden="true"><use href="#fi-cart"/></svg><p id="fiIntroText">Un extraño vendedor ambulante trae consigo una casa de fieras</p><button type="button" class="fi-btn">Acercarse</button></dialog>
 
 <div class="view" id="view-reglas">
 
@@ -3010,6 +3122,7 @@ function cancelForjaSlot(catKey){
 }
 
 const changelog = [
+  {date:'28 dic', iso:'2026-12-28', text:'Abre la Casa de Fieras: catorce mascotas a la venta, con su ficha y las normas de la casa.'},
   {date:'21 dic', iso:'2026-12-21', text:'Misiones secundarias de personaje: cada sala tiene ahora su objetivo continuo con contador e hitos, y el DM los edita desde su panel.'},
   {date:'21 dic', iso:'2026-12-21', text:'Avisos del DM: el Dungeon Master puede dejar un mensaje a un personaje y le aparecerá la primera vez que entre en su sala.'},
   {date:'21 dic', iso:'2026-12-21', text:'Novedades más limpias: aquí solo se muestran los cambios del último mes.'},
@@ -3522,12 +3635,14 @@ function goToView(target){
   document.getElementById('view-portal').classList.toggle('active', target==='portal');
   document.getElementById('view-gremio').classList.toggle('active', target==='gremio');
   document.getElementById('view-forge').classList.toggle('active', target==='forge');
+  document.getElementById('view-fieras').classList.toggle('active', target==='fieras');
   document.getElementById('view-mi').classList.toggle('active', target==='mi');
   document.getElementById('view-colosos').classList.toggle('active', target==='colosos');
   document.getElementById('view-reglas').classList.toggle('active', target==='reglas');
   document.getElementById('view-historia').classList.toggle('active', target==='historia');
   if(target==='mi') renderMiPersonaje();
   if(target==='forge') renderWeaponSaleMarket();
+  if(target==='fieras' && window.renderFieras) window.renderFieras();
   if(target==='historia') openMissionModal(missions.especial[0]);
   window.scrollTo({top:0, behavior:'instant'});
 }
@@ -6082,5 +6197,65 @@ if(document.getElementById('view-mi')?.classList.contains('active')){
 }
 </script>
 
+<script>
+/* ============================================================
+   CASA DE FIERAS
+   Para poner dibujo a una fiera, rellena su campo img (URL o data:).
+   ============================================================ */
+(function casaDeFieras(){
+  const FIERAS = [
+    {"id": "gelatina-prestamista", "name": "Gelatina Prestamista", "rarity": "comun", "tipo": "Cieno Diminuto", "price": 350, "ca": 8, "pg": 16, "vel": "6 m, trepar 6 m", "ataque": null, "especial": "Bolsillo viscoso", "efecto": "Guarda dentro hasta tres objetos pequeños. No aparecen en un registro normal y te los devuelve con una orden.", "desc": "Lo que se traga lo devuelve casi siempre. A veces devuelve algo que no era tuyo.", "extras": [{"tipo": "Pasiva", "nombre": "Resbaladiza", "efecto": "No se la puede agarrar ni apresar."}, {"tipo": "Truco", "nombre": "Prestidigitación", "efecto": "A voluntad."}], "img": ""},
+    {"id": "sabueso-tragon", "name": "Sabueso Tragón", "rarity": "comun", "tipo": "Bestia Pequeña", "price": 300, "ca": 12, "pg": 16, "vel": "12 m", "ataque": ["+5", "1d6+2", "perforante", "1,5 m"], "especial": "Hocico largo", "efecto": "Ventaja en las pruebas para rastrear por el olfato. Defecto: come por dos, así que gasta una ración propia aunque sea Pequeño.", "desc": "Encuentra cualquier rastro, sobre todo si al final hay comida.", "extras": [{"tipo": "Pasiva", "nombre": "Nariz despierta", "efecto": "Nunca queda sorprendido."}, {"tipo": "Pasiva", "nombre": "Estómago de hierro", "efecto": "Si huele comida o bebida, sabe si lleva veneno."}], "img": ""},
+    {"id": "centinela-de-quitina", "name": "Centinela de Quitina", "rarity": "comun", "tipo": "Monstruosidad Diminuta", "price": 350, "ca": 13, "pg": 16, "vel": "6 m", "ataque": ["+5", "1d4+2", "cortante", "1,5 m"], "especial": "Guardia nocturna", "efecto": "Mientras descansáis hace guardia y nota a quien se acerque a 9 m. Si le da tiempo a avisar, nadie del grupo queda sorprendido.", "desc": "Se toma los turnos de guardia más en serio que cualquiera del gremio.", "extras": [{"tipo": "Pasiva", "nombre": "Bien plantado", "efecto": "Ventaja en las salvaciones para que no lo empujen ni lo derriben."}, {"tipo": "Truco", "nombre": "Luz", "efecto": "A voluntad. Le brillan los ojos."}], "img": ""},
+    {"id": "esqueleto-picapedrero", "name": "Esqueleto Picapedrero", "rarity": "comun", "tipo": "No muerto Diminuto", "price": 350, "ca": 13, "pg": 14, "vel": "7,5 m, excavar 3 m", "ataque": ["+5", "1d6+2", "perforante", "1,5 m"], "especial": "Pico incansable", "efecto": "Con 10 minutos abre en tierra o piedra blanda un hueco de 1,5 m. Hace ruido y no puede con la piedra trabajada ni con la mágica.", "desc": "Sigue cavando porque nadie le ha dicho que la mina cerró.", "extras": [{"tipo": "Pasiva", "nombre": "Oído de minero", "efecto": "Visión en la oscuridad a 18 m, y nota por la vibración a quien se mueva por el suelo a 3 m."}, {"tipo": "Truco", "nombre": "Moldear la tierra", "efecto": "A voluntad."}], "img": ""},
+    {"id": "calaveregosa", "name": "Calaveregosa", "rarity": "comun", "tipo": "Cieno Diminuto", "price": 350, "ca": 9, "pg": 16, "vel": "6 m", "ataque": ["+5", "1d6+2", "ácido", "1,5 m"], "especial": "Escurrirse", "efecto": "Pasa por cualquier rendija de 2,5 cm sin apretarse y puede sacar por ella un objeto pequeño.", "desc": "La calavera no es suya. Tampoco quiere hablar del tema.", "extras": [{"tipo": "Pasiva", "nombre": "Pica al tacto", "efecto": "Quien la agarre o la muerda sufre 2 de daño ácido."}, {"tipo": "Truco", "nombre": "Salpicadura de ácido", "efecto": "En lugar de su ataque: Destreza CD 12 o 1d6 de daño ácido."}], "img": ""},
+    {"id": "burbujin-de-hollin", "name": "Burbujín de Hollín", "rarity": "comun", "tipo": "Elemental Diminuto", "price": 400, "ca": 12, "pg": 12, "vel": "3 m, volar 9 m", "ataque": null, "especial": "Pompa de hollín", "efecto": "Orden, una vez por combate: llena de hollín una esfera de 1,5 m de radio centrada en él. Queda muy oscurecida hasta el inicio de tu siguiente turno.", "desc": "Estornuda cuando se asusta, y se asusta por todo.", "extras": [{"tipo": "Pasiva", "nombre": "Hijo del brasero", "efecto": "Resistencia al daño de fuego."}, {"tipo": "Truco", "nombre": "Controlar llamas", "efecto": "A voluntad."}], "img": ""},
+    {"id": "gusano-venerable", "name": "Gusano Venerable", "rarity": "azul", "tipo": "Celestial Diminuto", "price": 650, "ca": 12, "pg": 20, "vel": "6 m", "ataque": null, "especial": "Campanilla y buen consejo", "efecto": "La campanilla da luz brillante a 6 m y tenue otros 6 m. Además, una vez por combate y con una orden, un aliado a 9 m suma 1d6 a su próxima salvación antes de tu siguiente turno.", "desc": "Lleva siglos dando consejos. Algunos hasta venían a cuento.", "extras": [{"tipo": "Pasiva", "nombre": "Mente antigua", "efecto": "Ventaja en las salvaciones contra quedar hechizado o asustado."}, {"tipo": "Truco", "nombre": "Taumaturgia", "efecto": "A voluntad."}, {"tipo": "Conjuro", "nombre": "Palabra de curación", "efecto": "1 vez por descanso largo. Cura 2d4+3 PG a alguien que veas a 18 m."}], "img": ""},
+    {"id": "ventisquin-acorazado", "name": "Ventisquín Acorazado", "rarity": "azul", "tipo": "Elemental Diminuto", "price": 650, "ca": 14, "pg": 28, "vel": "9 m", "ataque": ["+6", "1d8+4", "frío", "1,5 m"], "especial": "Golpe de ventisca", "efecto": "Una vez por combate, al acertar: salvación de Fuerza CD 13 o el objetivo sale empujado 3 m.", "desc": "Una ventolera metida en una armadura. Está orgullosísimo de la armadura.", "extras": [{"tipo": "Pasiva", "nombre": "Corazón helado", "efecto": "Resistencia al daño de frío."}, {"tipo": "Truco", "nombre": "Ráfaga de viento", "efecto": "A voluntad, CD 13."}, {"tipo": "Conjuro", "nombre": "Cuchillo de hielo", "efecto": "1 vez por descanso largo. +6 al ataque, 1d10 perforante, y la explosión hace 2d6 de frío a 1,5 m (Destreza CD 13 evita la explosión)."}], "img": ""},
+    {"id": "huron-alacran", "name": "Hurón Alacrán", "rarity": "azul", "tipo": "Monstruosidad Pequeña", "price": 650, "ca": 14, "pg": 26, "vel": "12 m", "ataque": ["+6", "1d6+4", "perforante", "1,5 m"], "especial": "Aguijón", "efecto": "Una vez por combate, al acertar: salvación de Constitución CD 13 o el objetivo queda envenenado hasta el final de su siguiente turno.", "desc": "Suave por delante, mortal por detrás. Se acaricia en una sola dirección.", "extras": [{"tipo": "Pasiva", "nombre": "Patas de sobra", "efecto": "El terreno difícil natural no lo frena."}, {"tipo": "Truco", "nombre": "Rociada venenosa", "efecto": "En lugar de su ataque: +6 a 9 m, 1d12 de veneno."}, {"tipo": "Conjuro", "nombre": "Zancada prodigiosa", "efecto": "1 vez por descanso largo. +3 m de velocidad durante 1 hora."}], "img": ""},
+    {"id": "nigrominuto", "name": "Nigrominuto", "rarity": "azul", "tipo": "No muerto Diminuto", "price": 650, "ca": 12, "pg": 20, "vel": "7,5 m", "ataque": ["+6", "1d8+3", "necrótico", "distancia 18 m"], "especial": "Todavía no", "efecto": "Una vez por descanso largo y con una orden, estabiliza a una criatura con 0 PG que esté a 9 m.", "desc": "Está convencido de que algún día levantará un ejército. De momento levanta el bastón.", "extras": [{"tipo": "Pasiva", "nombre": "Ya estaba muerto", "efecto": "No respira y no puede quedar envenenado."}, {"tipo": "Truco", "nombre": "Tañido por los muertos", "efecto": "En lugar de su ataque: Sabiduría CD 13 o 1d8 necrótico, 1d12 si el objetivo ya está herido."}, {"tipo": "Conjuro", "nombre": "Rayo nauseabundo", "efecto": "1 vez por descanso largo. +6 a 18 m, 2d8 de veneno y queda envenenado hasta el final de tu siguiente turno."}], "img": ""},
+    {"id": "prthunn-ojosuelto", "name": "Pr’thunn Ojosuelto", "rarity": "azul", "tipo": "Feérico Diminuto", "price": 650, "ca": 13, "pg": 16, "vel": "3 m, volar 12 m", "ataque": null, "especial": "Ojo de paseo", "efecto": "Una vez por descanso corto, manda un ojo a 18 m durante 1 minuto y ves lo que ve. No cruza puertas cerradas y se nota con Percepción CD 13.", "desc": "Nadie sabe pronunciar su nombre. Él tampoco ayuda.", "extras": [{"tipo": "Pasiva", "nombre": "Demasiados ojos", "efecto": "Ventaja en las pruebas de Percepción que dependan de la vista."}, {"tipo": "Truco", "nombre": "Ilusión menor", "efecto": "A voluntad, CD 13."}, {"tipo": "Conjuro", "nombre": "Fuego feérico", "efecto": "1 vez por descanso largo, Destreza CD 13. La concentración la pones tú."}], "img": ""},
+    {"id": "berserker-de-calderilla", "name": "Berserker de Calderilla", "rarity": "azul", "tipo": "No muerto Diminuto", "price": 550, "ca": 13, "pg": 32, "vel": "9 m", "ataque": ["+6", "1d8+4", "cortante", "1,5 m"], "especial": "Furia de cobre", "efecto": "Una vez por combate, si le queda la mitad de sus PG o menos, ataca con ventaja. Defecto: si en combate no le das ninguna orden, corre hacia el enemigo más cercano.", "desc": "Una moneda, dos hachas y ningún plan.", "extras": [{"tipo": "Pasiva", "nombre": "Moneda dura", "efecto": "1 vez por descanso largo, si cae a 0 PG se queda en 1."}, {"tipo": "Pasiva", "nombre": "Tintineo", "efecto": "Siente las monedas de metal que haya a 9 m."}, {"tipo": "Conjuro", "nombre": "Heroísmo", "efecto": "1 vez por descanso largo, sobre ti o sobre él, con +3 PG temporales por turno. La concentración la pones tú."}], "img": ""},
+    {"id": "ratero-rabospino", "name": "Ratero Rabospino", "rarity": "azul", "tipo": "Monstruosidad Diminuta", "price": 650, "ca": 14, "pg": 22, "vel": "9 m, trepar 9 m", "ataque": ["+6", "1d6+4", "perforante", "1,5 m"], "especial": "Manos largas", "efecto": "Tiene +6 en Sigilo y en Juego de Manos. Con una orden puede coger un objeto pequeño que nadie lleve en la mano. En combate, si es de un enemigo, solo una vez.", "desc": "Cobra en brillantes y nunca da recibo.", "extras": [{"tipo": "Pasiva", "nombre": "Sombra pequeña", "efecto": "Puede esconderse detrás de cualquier criatura Pequeña o mayor."}, {"tipo": "Truco", "nombre": "Mano de mago", "efecto": "A voluntad."}, {"tipo": "Conjuro", "nombre": "Nube de niebla", "efecto": "1 vez por descanso largo. La concentración la pones tú."}], "img": ""},
+    {"id": "sustito", "name": "Sustito", "rarity": "azul", "tipo": "No muerto Diminuto", "price": 700, "ca": 12, "pg": 18, "vel": "volar 9 m", "ataque": null, "especial": "¡Bu!", "efecto": "Orden, una vez por combate: una criatura a 9 m hace una salvación de Sabiduría CD 13 o queda asustada hasta el final de tu siguiente turno. No atraviesa paredes, aunque lo intenta.", "desc": "Practica delante del espejo. No se refleja, pero practica.", "extras": [{"tipo": "Pasiva", "nombre": "Frío de ultratumba", "efecto": "Resistencia al daño necrótico."}, {"tipo": "Truco", "nombre": "Taumaturgia", "efecto": "A voluntad, sobre todo para dar portazos."}, {"tipo": "Conjuro", "nombre": "Susurros discordantes", "efecto": "1 vez por descanso largo. Sabiduría CD 13 o 3d6 psíquico y huye con su reacción; si la supera, la mitad."}], "img": ""}
+  ];
+  const COLOR = { Cieno:'#5f8f6b', Bestia:'#8a6a2e', Monstruosidad:'#9a5a2a', 'No muerto':'#5d6b4a', Elemental:'#4d7f94', Celestial:'#b08a2c', 'Feérico':'#8a5a9a' };
+  const root = document.getElementById('fierasRoot'), dlg = document.getElementById('fiDialog'), intro = document.getElementById('fiIntro');
+  const esc = s => String(s).replace(/[&<>"']/g, c=>'&#' + c.charCodeAt(0) + ';');
+  const color = f => COLOR[Object.keys(COLOR).find(k=>f.tipo.startsWith(k))] || '#8a6416';
+  const art = f => (window.ctFierasArt || {})[f.id] || f.img || '';
+  const bg = f => art(f) ? ` style="background-image:url('${esc(art(f))}')"` : '';
+  const paw = f => art(f) ? '' : '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fi-paw"/></svg>';
+  const group = (rarity, title, sub) => `<h2>${title}</h2><p class="fi-sub">${sub}</p><div class="fi-grid">${FIERAS.map((f,i)=> f.rarity !== rarity ? '' : `
+    <button type="button" class="fi-card" data-i="${i}" style="--fc:${color(f)}"><span class="fi-face"${bg(f)}>${paw(f)}</span><span class="fi-name">${esc(f.name)}</span><span class="fi-type">${esc(f.tipo)}</span><span class="fi-price">${f.price} PO</span></button>`).join('')}</div>`;
+  root.innerHTML = group('comun','Fieras comunes','Dóciles, baratas y casi siempre limpias.') + group('azul','Fieras infrecuentes','Con conjuro propio y bastante más carácter.');
+
+  function open(f){
+    const a = f.ataque;
+    dlg.innerHTML = `<div class="fi-paper fi-sheet" style="--fc:${color(f)}">
+      <button type="button" class="fi-x" aria-label="Cerrar ficha">✕</button>
+      <div><div class="fi-art"${bg(f)}>${paw(f)}</div><p class="fi-quote">${esc(f.desc)}</p>${art(f) ? `<p class="fi-credit">Ilustración: The Fluffy Folio</p>` : ''}</div>
+      <div><h3 id="fiDialogName">${esc(f.name)}</h3><p>${esc(f.tipo)}, ${f.rarity === 'comun' ? 'común' : 'infrecuente'}</p>
+        <div class="fi-stats"><span>CA<b>${f.ca}</b></span><span>PG<b>${f.pg}</b></span><span>Precio<b>${f.price} PO</b></span></div>
+        <p><b>Velocidad.</b> ${esc(f.vel)}</p>
+        <p><b>Ataque.</b> ${a ? esc(`${a[0]} al ataque, ${a[1]} ${a[2]} (${a[3]})`) : 'No ataca'}</p>
+        <p><b>${esc(f.especial)}.</b> ${esc(f.efecto)}</p>
+        ${f.extras.map(x=>`<p><i class="fi-k">${x.tipo}.</i> <b>${esc(x.nombre)}.</b> ${esc(x.efecto)}</p>`).join('')}</div></div>`;
+    dlg.querySelector('.fi-x').addEventListener('click', ()=> dlg.close());
+    dlg.showModal(); dlg.scrollTop = 0;
+  }
+  root.addEventListener('click', e=>{ const c = e.target.closest('.fi-card'); if(c) open(FIERAS[c.dataset.i]); });
+  dlg.addEventListener('click', e=>{ if(e.target === dlg) dlg.close(); });
+
+  /* El vendedor solo se presenta la primera vez que se entra (por navegador) */
+  const KEY = 'ctt_fieras_llegada';
+  intro.querySelector('button').addEventListener('click', ()=> intro.close());
+  intro.addEventListener('close', ()=>{ try{ localStorage.setItem(KEY, '1'); }catch(err){} });
+  window.renderFieras = function(){
+    let seen = false; try{ seen = !!localStorage.getItem(KEY); }catch(err){}
+    if(!seen && !intro.open) intro.showModal();
+  };
+})();
+</script>
 </body>
 </html>
