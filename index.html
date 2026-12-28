@@ -1764,6 +1764,7 @@ body:has(#view-fieras.active){background:#2b1a0c;}
 .fi-rules li:last-child{border:0;}
 .fi-rules li::before{content:counter(n, upper-roman); position:absolute; left:0; width:2.4rem; text-align:center; font-family:'IM Fell English SC', serif; font-size:1.3rem; color:#7a1d10;}
 .fi-rules li b{color:#6e1a0f; font-weight:400; -webkit-text-stroke:0.35px currentColor;}
+.fi-rules .fi-sign{text-align:right; font-family:"IM Fell English", serif; font-size:1.5rem; color:#6e1a0f; margin:1rem 0 0;}
 /* llegada */
 .fi-intro{margin:auto; border:0; padding:1.5rem; background:none; max-width:min(640px,100vw); max-height:100dvh; text-align:center; color:#f0d79a;}
 .fi-intro::backdrop{background:radial-gradient(ellipse at 50% 42%, #4d2c10, #140a04 62%);}
@@ -2172,22 +2173,24 @@ body:has(#view-fieras.active){background:#2b1a0c;}
   <div class="fi-wrap">
     <div id="fierasRoot"></div>
     <section class="fi-scroll" aria-labelledby="fiRulesTitle"><div class="fi-paper fi-rules">
-      <h2 id="fiRulesTitle">Normas de la casa</h2>
-      <p>Quien compra, las acepta. Quien muerde, paga.</p>
+      <h2 id="fiRulesTitle">Las leyes del carromato</h2>
+      <p>«Acércate, que la letra es pequeña y alguna me la han mordisqueado. Léelas antes de abrir ninguna jaula.»</p>
       <ol>
-        <li><b>Una fiera por aventurero.</b> Puedes tener más, pero las otras esperan aquí. Se cambian entre misiones.</li>
-        <li><b>Va contigo.</b> Actúa en tu turno y se mueve sin gastarte nada. No tiene reacciones ni ataques de oportunidad.</li>
-        <li><b>Mandar cuesta tu acción adicional.</b> Una orden por turno: atacar, esquivar, correr, ayudar, usar su habilidad o lanzar un truco o conjuro.</li>
-        <li><b>Un ataque por orden.</b> Ni uno más, por mucho que insista.</li>
-        <li><b>Ayudar en combate, una vez por pelea.</b> Fuera de combate, las que hagan falta.</li>
-        <li><b>Los trucos no crecen contigo.</b> El conjuro se lanza una vez por descanso largo. Si pide concentración, la pones tú.</li>
-        <li><b>Si se queda sin PG, no muere.</b> Queda fuera de combate y vuelve entera tras un descanso largo. Si el peligro es de verdad, el DM avisa antes.</li>
-        <li><b>También come.</b> Las Pequeñas y Diminutas comparten tu ración. Las Medianas y Grandes gastan la suya.</li>
-        <li><b>Las infrecuentes ocupan un hueco de objeto mágico.</b> Las comunes no ocupan nada.</li>
-        <li><b>Sin joyas ni estorbos.</b> No llevan objetos mágicos y no sirven para flanquear.</li>
-        <li><b>Si tú caes, no hay órdenes.</b> Se queda a tu lado o sale corriendo.</li>
-        <li><b>Se admiten devoluciones.</b> Te damos la mitad de lo que pagaste.</li>
-      </ol></div></section>
+        <li><b>Un alma, una fiera.</b> Llévate cuantas puedas pagar, pero al camino solo te sigue una. Las demás duermen en mi carromato hasta que vuelvas de la misión.</li>
+        <li><b>Camina en tu sombra.</b> Se mueve en tu turno y no te cuesta nada. Eso sí, no sabe de reacciones, ni muerde a quien se le escapa.</li>
+        <li><b>Tu voz la despierta.</b> Gasta tu acción adicional y dale una orden: atacar, esquivar, correr, ayudarte, usar su don o lanzar su magia. Una por turno. A la segunda ya no escucha.</li>
+        <li><b>Un mordisco por orden.</b> He visto a un hombre pedirle dos. Ahora cuenta con una mano.</li>
+        <li><b>Te echará una pata.</b> En mitad de una pelea te ayudará una sola vez. Lejos del acero, cuantas quieras.</li>
+        <li><b>Su sangre es suya.</b> Las pasivas son de la fiera. Si ella no teme al fuego, tú sigues ardiendo igual.</li>
+        <li><b>Magia vieja en cuerpo pequeño.</b> Sus trucos no crecen, por mucho que crezcas tú. Su conjuro sale una vez y no vuelve hasta un descanso largo. Si pide concentración, la pones tú.</li>
+        <li><b>La muerte no las quiere.</b> Sin PG se hacen un ovillo y no hay quien las levante. Tras un descanso largo abren los ojos como si nada. Hay sitios donde eso no se cumple, y el DM te avisará antes de entrar.</li>
+        <li><b>El hambre viaja con vosotros.</b> Las Diminutas y Pequeñas comen de tu ración. Las Medianas y Grandes quieren la suya, y saben dónde duermes.</li>
+        <li><b>Las raras pesan en el alma.</b> Una fiera infrecuente ocupa el hueco de un objeto mágico. Las comunes solo ocupan media cama.</li>
+        <li><b>No les pongas joyas.</b> Ningún objeto mágico funciona con ellas. Tampoco esperes que te ayuden a flanquear: van a lo suyo.</li>
+        <li><b>Si caes, se acaban las órdenes.</b> Unas se tumban a tu lado hasta que despiertas. Otras echan a correr. Nunca sé cuál hará qué.</li>
+        <li><b>Lo que vuelve, vale la mitad.</b> Si me la devuelves, te pago media bolsa. No me cuentes por qué. Ya me lo contará ella.</li>
+      </ol>
+      <p class="fi-sign">El Vendedor</p></div></section>
   </div>
 </div>
 <dialog class="fi-dialog" id="fiDialog" aria-labelledby="fiDialogName"></dialog>
