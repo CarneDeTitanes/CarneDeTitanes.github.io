@@ -1765,6 +1765,13 @@ body:has(#view-fieras.active){background:#2b1a0c;}
 .fi-rules li::before{content:counter(n, upper-roman); position:absolute; left:0; width:2.4rem; text-align:center; font-family:'IM Fell English SC', serif; font-size:1.3rem; color:#7a1d10;}
 .fi-rules li b{color:#6e1a0f; font-weight:400; -webkit-text-stroke:0.35px currentColor;}
 .fi-rules .fi-sign{text-align:right; font-family:"IM Fell English", serif; font-size:1.5rem; color:#6e1a0f; margin:1rem 0 0;}
+/* contraseña de los dibujos */
+.fi-key{max-width:30rem; margin:1.4rem auto 0; font-family:'Spectral', serif;}
+.fi-key[hidden]{display:none;}
+.fi-key div{display:flex; gap:0.6rem; margin-top:0.7rem;}
+.fi-key input{flex:1; min-width:0; min-height:46px; padding:0 0.8rem; font-size:1rem; color:#1f1006; background:#f6ecd2; border:2px solid #c99a3a; border-radius:4px;}
+.fi-key input:focus-visible{outline:3px solid #f0d79a; outline-offset:2px;}
+#fiKeyMsg{min-height:1.5em; margin-top:0.5rem;}
 /* llegada */
 .fi-intro{margin:auto; border:0; padding:1.5rem; background:none; max-width:min(640px,100vw); max-height:100dvh; text-align:center; color:#f0d79a;}
 .fi-intro::backdrop{background:radial-gradient(ellipse at 50% 42%, #4d2c10, #140a04 62%);}
@@ -2169,6 +2176,11 @@ body:has(#view-fieras.active){background:#2b1a0c;}
     <svg viewBox="0 0 440 270" aria-hidden="true"><use href="#fi-cart"/></svg>
     <h1>Casa de Fieras</h1>
     <p>Todas buscan dueño. Alguna, además, busca la cena.</p>
+    <form class="fi-key" id="fiKey" hidden>
+      <label for="fiKeyInput">Las jaulas están tapadas. Dile al vendedor la contraseña de tu mesa y las destapa.</label>
+      <div><input id="fiKeyInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button type="submit" class="fi-btn">Destapar</button></div>
+      <p role="status" id="fiKeyMsg"></p>
+    </form>
   </section>
   <div class="fi-wrap">
     <div id="fierasRoot"></div>
@@ -6231,7 +6243,8 @@ if(document.getElementById('view-mi')?.classList.contains('active')){
   const paw = f => art(f) ? '' : '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fi-paw"/></svg>';
   const group = (rarity, title, sub) => `<h2>${title}</h2><p class="fi-sub">${sub}</p><div class="fi-grid">${FIERAS.map((f,i)=> f.rarity !== rarity ? '' : `
     <button type="button" class="fi-card" data-i="${i}" style="--fc:${color(f)}"><span class="fi-face"${bg(f)}>${paw(f)}</span><span class="fi-name">${esc(f.name)}</span><span class="fi-type">${esc(f.tipo)}</span><span class="fi-price">${f.price} PO</span></button>`).join('')}</div>`;
-  root.innerHTML = group('comun','Fieras comunes','Dóciles, baratas y casi siempre limpias.') + group('azul','Fieras infrecuentes','Con conjuro propio y bastante más carácter.');
+  const render = ()=>{ root.innerHTML = group('comun','Fieras comunes','Dóciles, baratas y casi siempre limpias.') + group('azul','Fieras infrecuentes','Con conjuro propio y bastante más carácter.'); };
+  render();
 
   function open(f){
     const a = f.ataque;
@@ -6250,11 +6263,38 @@ if(document.getElementById('view-mi')?.classList.contains('active')){
   root.addEventListener('click', e=>{ const c = e.target.closest('.fi-card'); if(c) open(FIERAS[c.dataset.i]); });
   dlg.addEventListener('click', e=>{ if(e.target === dlg) dlg.close(); });
 
+  /* Dibujos: Fotos/fieras.enc va cifrado (PBKDF2-SHA256 600000 + AES-GCM: sal 16, iv 12, datos).
+     Las ilustraciones son de The Fluffy Folio, así que no deben subirse sin cifrar. */
+  const PASS = 'ctt_fieras_clave', form = document.getElementById('fiKey'), msg = document.getElementById('fiKeyMsg');
+  let file = null, tried = false;
+  async function unlock(pass){
+    if(!file){ const r = await fetch('Fotos/fieras.enc'); if(!r.ok) throw new Error('red'); file = new Uint8Array(await r.arrayBuffer()); }
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt:file.slice(0,16), iterations:600000 }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+    const data = await crypto.subtle.decrypt({ name:'AES-GCM', iv:file.slice(16,28) }, key, file.slice(28));
+    window.ctFierasArt = JSON.parse(new TextDecoder().decode(data));
+    form.hidden = true; render();
+  }
+  form.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const pass = document.getElementById('fiKeyInput').value.trim().toLowerCase();
+    msg.textContent = 'El vendedor se lo piensa…';
+    try{ await unlock(pass); try{ localStorage.setItem(PASS, pass); }catch(err){} }
+    catch(err){ msg.textContent = err.name === 'OperationError' ? 'El vendedor niega con la cabeza. Esa no es.' : 'No se han podido cargar los dibujos. Prueba otra vez.'; }
+  });
+  async function openCages(){
+    if(tried) return; tried = true;
+    let pass = ''; try{ pass = localStorage.getItem(PASS) || ''; }catch(err){}
+    if(pass){ try{ await unlock(pass); return; }catch(err){} }
+    form.hidden = false;
+  }
+
   /* El vendedor solo se presenta la primera vez que se entra (por navegador) */
   const KEY = 'ctt_fieras_llegada';
   intro.querySelector('button').addEventListener('click', ()=> intro.close());
   intro.addEventListener('close', ()=>{ try{ localStorage.setItem(KEY, '1'); }catch(err){} });
   window.renderFieras = function(){
+    openCages();
     let seen = false; try{ seen = !!localStorage.getItem(KEY); }catch(err){}
     if(!seen && !intro.open) intro.showModal();
   };
